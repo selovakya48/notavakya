@@ -1,0 +1,3784 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>notavakya</title>
+<meta name="theme-color" content="#06090f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="notavakya">
+<meta name="description" content="notavakya — sıfırdan başlayanlar için kulakla müzik öğrenme uygulaması: 40 ders, portede okuma, ritim ve akorlar.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1220'/%3E%3Cpath d='M13 22V8l9-2v13' stroke='%23ffc94d' stroke-width='2.4' fill='none' stroke-linejoin='round'/%3E%3Ccircle cx='10.5' cy='22.5' r='3' fill='%234cc9f0'/%3E%3Ccircle cx='19.5' cy='19.5' r='3' fill='%23ffc94d'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#06090f; --bg1:#0d1524; --kart:#101927; --cizgi:#1d2a3d;
+    --metin:#eef3f9; --soluk:#8fa0b8; --dim:#6e8098;
+    --altin:#ffc94d; --gok:#4cc9f0; --iyi:#6ee7b7; --kotu:#ef6c6c;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--metin);
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
+  body{overflow:hidden}
+  body.sayfa{overflow-y:auto;overflow-x:hidden;
+    background:
+      radial-gradient(560px 380px at 8% -4%,rgba(255,201,77,.10) 0%,transparent 62%),
+      radial-gradient(700px 480px at 96% -8%,rgba(76,201,240,.12) 0%,transparent 62%),
+      radial-gradient(900px 620px at 50% -6%,#13223c 0%,var(--bg) 58%)}
+  canvas#c{display:block;touch-action:none;cursor:pointer}
+  [hidden]{display:none !important}
+  a{color:inherit}
+  button{font-family:inherit}
+  :focus-visible{outline:2px solid var(--gok);outline-offset:2px}
+
+  /* ---------- ortak ---------- */
+  .wrap{max-width:560px;margin:0 auto;padding:20px 18px calc(44px + env(safe-area-inset-bottom))}
+  .head{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding-top:calc(8px + env(safe-area-inset-top))}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .mark{width:48px;height:48px;border-radius:16px;flex:0 0 auto;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--altin),var(--gok));color:#0b1220;font-size:24px;font-weight:700;
+    border:1px solid rgba(255,255,255,.22);box-shadow:0 10px 26px -12px rgba(255,201,77,.65)}
+  .mark svg{width:28px;height:28px;display:block}
+  h1{margin:0;font-size:23px;letter-spacing:-.5px;line-height:1.1;font-weight:800}
+  h1 .vurgu{color:var(--altin)}
+  .brand p{margin:3px 0 0;font-size:12px;color:var(--soluk)}
+  .stats{display:flex;gap:7px;flex:0 0 auto}
+  .stats div{background:var(--kart);border:1px solid var(--cizgi);border-radius:13px;
+    padding:6px 10px;text-align:center;min-width:54px}
+  .stats b{display:block;font-size:17px;color:var(--altin);font-variant-numeric:tabular-nums}
+  .stats span{font-size:10px;letter-spacing:.07em;color:var(--soluk);text-transform:uppercase}
+
+  .bolum{margin-top:24px}
+  .bolumTop{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .bolumTop h2{margin:0;font-size:15px;letter-spacing:.01em}
+  .bolumTop span{font-size:12px;color:var(--altin);font-weight:700}
+  .bar{height:7px;border-radius:99px;background:rgba(255,255,255,.07);margin-top:9px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,var(--altin),var(--gok));transition:width .5s}
+  .bolumAlt{margin:8px 0 0;font-size:12px;color:var(--dim)}
+
+  .liste{display:flex;flex-direction:column;gap:9px;margin-top:16px}
+  .kart{display:flex;align-items:center;gap:13px;width:100%;text-align:left;
+    padding:13px 15px;border-radius:18px;border:1px solid var(--cizgi);
+    background:linear-gradient(180deg,#111a28,#0b111b);color:var(--metin);
+    text-decoration:none;cursor:pointer;transition:transform .14s,border-color .18s,box-shadow .18s}
+  .kart:active{transform:scale(.985)}
+  .kart .no{width:26px;flex:0 0 auto;font-size:13px;font-weight:800;color:var(--dim);
+    font-variant-numeric:tabular-nums;letter-spacing:.02em}
+  .kart .bilgi{flex:1;min-width:0}
+  .kart .bilgi b{display:block;font-size:15.5px;font-weight:650;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .kart .bilgi i{display:block;font-style:normal;font-size:12px;color:var(--soluk);margin-top:2px}
+  .kart .durum{flex:0 0 auto;font-size:11.5px;font-weight:800;letter-spacing:.02em;
+    padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.06);color:var(--soluk)}
+  .kart.acik{border-color:rgba(255,201,77,.42);
+    box-shadow:0 12px 34px -20px rgba(255,201,77,.55),inset 4px 0 0 var(--altin)}
+  @media (hover:hover){
+    .kart:hover{transform:translateY(-2px);border-color:rgba(255,201,77,.5)}
+    .kart.kilitli:hover,.kart.yakinda:hover{transform:none;border-color:var(--cizgi)}
+  }
+  .kart.acik .durum{background:rgba(255,201,77,.16);color:var(--altin)}
+  .kart.tamam .durum{background:rgba(110,231,183,.14);color:var(--iyi)}
+  .kart.tamam .no{color:var(--iyi)}
+  .kart.kilitli,.kart.yakinda{opacity:.52}
+  .kart.kilitli{cursor:not-allowed}
+  .kart.yeni{animation:parla 1.4s ease 2}
+  @keyframes parla{
+    0%,100%{box-shadow:0 12px 34px -20px rgba(255,201,77,.55)}
+    50%{box-shadow:0 0 0 3px rgba(255,201,77,.38),0 18px 44px -18px rgba(255,201,77,.8)}
+  }
+  .kart.sars{animation:sars .34s}
+  @keyframes sars{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+
+  .atolye{margin-top:16px;display:flex;align-items:center;gap:13px;padding:15px;
+    border-radius:20px;border:1px solid rgba(255,201,77,.28);
+    background:linear-gradient(135deg,rgba(255,201,77,.10),rgba(76,201,240,.07) 70%,#0b111b)}
+  .atolye .ikon{width:46px;height:46px;flex:0 0 auto;border-radius:14px;display:grid;place-items:center;
+    font-size:23px;background:rgba(255,201,77,.14);border:1px solid rgba(255,201,77,.25)}
+  .atolye .bilgi{flex:1;min-width:0}
+  .atolye b{display:block;font-size:15.5px}
+  .atolye i{display:block;font-style:normal;font-size:12px;color:var(--soluk);margin-top:2px}
+  .atolye .atBtn{flex:0 0 auto;font-size:12px;font-weight:800;padding:8px 13px;border-radius:999px;
+    background:rgba(255,201,77,.16);color:var(--altin);text-decoration:none;
+    border:1px solid rgba(255,201,77,.3)}
+
+  .serbestKart{margin-top:10px;display:flex;align-items:center;gap:11px;padding:13px 15px;
+    border-radius:16px;border:1px dashed #24344b;background:rgba(255,255,255,.024);
+    text-decoration:none}
+  .serbestKart .ikon{font-size:20px}
+  .serbestKart b{display:block;font-size:14px}
+  .serbestKart i{font-style:normal;font-size:11.5px;color:var(--dim)}
+  .midiDurum{margin-top:10px;font-size:12px;color:var(--dim);display:flex;gap:8px;align-items:center}
+  .midiDurum .nokta{width:8px;height:8px;border-radius:99px;background:#3a4a61;flex:0 0 auto}
+  .midiDurum.bagli .nokta{background:var(--iyi)}
+  .midiDurum.bagli #midiMetin{color:var(--soluk)}
+
+  /* ---------- profiller + yonetici paneli ---------- */
+  .profilBar{display:flex;gap:8px;margin-top:14px}
+  .profilBtn{flex:1;display:flex;align-items:center;gap:9px;padding:10px 14px;border-radius:14px;
+    border:1px solid rgba(255,201,77,.35);background:rgba(255,201,77,.08);color:var(--metin);
+    font-size:13.5px;font-weight:700;cursor:pointer;text-align:left;min-width:0}
+  .profilBtn .avatar{width:28px;height:28px;border-radius:99px;flex:0 0 auto;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--altin),var(--gok));color:#0b1220;font-size:12px;font-weight:800}
+  .profilBtn .ad{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .profilBtn .ok{margin-left:auto;color:var(--soluk);flex:0 0 auto}
+  .yoneticiBtn{flex:0 0 auto;padding:10px 14px;border-radius:14px;border:1px solid var(--cizgi);
+    background:#101a29;color:var(--soluk);font-size:13px;font-weight:700;cursor:pointer}
+  .gorevKart{margin-top:12px;border:1px solid rgba(110,231,183,.35);border-radius:16px;
+    background:rgba(110,231,183,.06);padding:13px 15px;text-align:left}
+  .gorevKart h3{margin:0 0 8px;font-size:13px;color:var(--iyi);letter-spacing:.04em}
+  .gorevKart ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .gorevKart li{display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--metin)}
+  .gorevKart .kutu{width:24px;height:24px;flex:0 0 auto;border-radius:8px;border:1px solid var(--iyi);
+    background:transparent;color:var(--iyi);font-size:14px;font-weight:800;cursor:pointer;line-height:1}
+  .gorevKart li.yapildi .metin{text-decoration:line-through;color:var(--dim)}
+  .gorevKart .dersLink{margin-left:auto;font-size:11px;font-weight:800;color:var(--altin);text-decoration:none;
+    border:1px solid rgba(255,201,77,.35);padding:4px 9px;border-radius:999px;flex:0 0 auto}
+  .panel.gen{max-width:580px;text-align:left}
+  .formSatir{display:flex;gap:8px;margin-top:10px}
+  .formSatir input,.formSatir select{flex:1;min-width:0;padding:11px 12px;border-radius:12px;
+    border:1px solid var(--cizgi);background:#0a111c;color:var(--metin);font-size:14px;font-weight:600}
+  .formSatir input:focus,.formSatir select:focus{outline:none;border-color:rgba(255,201,77,.5)}
+  .formBtn{flex:0 0 auto;padding:11px 16px;border-radius:12px;border:0;background:linear-gradient(135deg,#ffd36b,#ffb02e);
+    color:#131313;font-size:13.5px;font-weight:800;cursor:pointer}
+  .ogrRow{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:11px 13px;margin-top:8px;
+    border-radius:15px;border:1px solid var(--cizgi);background:#0e1626;color:var(--metin);cursor:pointer}
+  .ogrRow .avatar{width:36px;height:36px;border-radius:99px;flex:0 0 auto;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--altin),var(--gok));color:#0b1220;font-size:13px;font-weight:800}
+  .ogrRow .bilgi{flex:1;min-width:0}
+  .ogrRow .bilgi b{display:block;font-size:14.5px;font-weight:700}
+  .ogrRow .bilgi i{display:block;font-style:normal;font-size:11.5px;color:var(--soluk);margin-top:1px}
+  .miniBar{display:block;height:5px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:6px;overflow:hidden}
+  .miniBar i{display:block;height:100%;background:linear-gradient(90deg,var(--altin),var(--gok))}
+  .chip{flex:0 0 auto;font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:999px;
+    background:rgba(76,201,240,.14);color:var(--gok)}
+  .chip.aktif{background:rgba(255,201,77,.16);color:var(--altin)}
+  .detayBaslik{display:flex;align-items:center;gap:10px;margin-top:4px}
+  .geriBtn{width:34px;height:34px;flex:0 0 auto;border-radius:10px;border:1px solid #1d2a3d;
+    background:#111a28;color:var(--metin);font-size:16px;cursor:pointer}
+  .bolumKartlari{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .bolumKarti{border:1px solid var(--cizgi);border-radius:13px;padding:10px 12px;background:#0e1626}
+  .bolumKarti b{display:block;font-size:12.5px}
+  .bolumKarti i{display:block;font-style:normal;font-size:11.5px;color:var(--soluk);margin-top:2px}
+  .panelAltBaslik{margin:18px 0 4px;font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+  .satirListe{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+  .satir{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--soluk);
+    border:1px solid var(--cizgi);border-radius:11px;padding:8px 11px;background:#0b1322}
+  .satir b{color:var(--metin);flex:0 0 auto}
+  .satir .silBtn{margin-left:auto;flex:0 0 auto;background:none;border:0;color:var(--kotu);
+    font-size:12px;font-weight:700;cursor:pointer;padding:4px 2px}
+  .satir .yapildiIsaret{color:var(--iyi);font-weight:800;flex:0 0 auto}
+  .bosNot{font-size:12.5px;color:var(--dim);margin-top:8px}
+  .tehlikeBtn{display:block;width:100%;margin-top:10px;padding:11px;border-radius:12px;border:1px solid rgba(239,108,108,.4);
+    background:rgba(239,108,108,.08);color:var(--kotu);font-size:13px;font-weight:700;cursor:pointer}
+
+  .altLinkler{display:flex;flex-wrap:wrap;gap:14px 20px;margin-top:26px;
+    font-size:12.5px;color:var(--dim)}
+  .altLinkler button{background:none;border:0;padding:0;color:var(--dim);
+    font-size:12.5px;cursor:pointer}
+  .altLinkler button:hover,.altLinkler a:hover{color:var(--soluk)}
+
+  /* ---------- ders ekrani ---------- */
+  #dersEkran{position:fixed;inset:0;display:flex;flex-direction:column;background:#05070c}
+  #dersBar{position:relative;z-index:50;flex:0 0 auto;display:flex;align-items:center;gap:10px;
+    min-height:54px;padding:calc(6px + env(safe-area-inset-top)) 14px 6px;
+    background:#070b12;border-bottom:1px solid #131e2e}
+  #geri{width:36px;height:36px;flex:0 0 auto;border-radius:11px;display:grid;place-items:center;
+    background:#111a28;border:1px solid #1d2a3d;color:var(--metin);text-decoration:none;font-size:18px}
+  #dersBaslik{flex:1;min-width:0;font-size:13.5px;font-weight:650;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  #dersGorev{flex:0 0 auto;font-size:12px;font-weight:700;color:var(--altin);
+    font-variant-numeric:tabular-nums}
+  #dersSahne{position:relative;flex:1;min-width:0;min-height:0;-webkit-flex:1;display:grid;place-items:center;overflow:hidden}
+  /* Safari (iOS): grid içindeki absolute çocuk canvas boyuna küçülebiliyor.
+     Piyano doğrudan viewport'a sabitlenir; tuşlar her zaman tam genişlikte kalır. */
+  #buyukPiyano{position:fixed;inset:0;width:100%;height:100%;z-index:45;display:flex;flex-direction:column;
+    background:radial-gradient(900px 520px at 50% -10%,#13223c 0%,#05070c 62%);
+    padding:clamp(8px,1vw,18px)
+      calc(clamp(12px,1.6vw,28px) + env(safe-area-inset-right))
+      calc(12px + env(safe-area-inset-bottom))
+      calc(clamp(12px,1.6vw,28px) + env(safe-area-inset-left))}
+  #buyukPiyano[hidden]{display:none}
+  body.kayit #buyukPiyano{display:none !important}
+  #bpPorte{flex:0 0 auto;width:100%;height:clamp(110px,30%,300px);display:block}
+  .bpUst{flex:0 0 auto;display:flex;align-items:center;gap:clamp(16px,2vw,28px);
+    padding:clamp(2px,.6vw,10px) 8px clamp(6px,1vw,14px)}
+  .bpNota{font-size:clamp(30px,4.2vw,60px);font-weight:800;color:var(--altin);
+    min-width:clamp(140px,16vw,260px);letter-spacing:.01em}
+  .bpBilgi{font-size:clamp(14px,1.8vw,23px);color:var(--metin);font-weight:650;line-height:1.35}
+  .bpBilgi span{font-size:clamp(11.5px,1.4vw,17px);color:var(--dim);font-weight:400}
+  .bpKlavye{position:relative;flex:1;min-height:0;min-width:0;display:flex;align-items:stretch;touch-action:none;
+    user-select:none;-webkit-user-select:none}
+  .bpBeyaz{flex:1 1 0;min-width:0;position:relative;background:linear-gradient(180deg,#f7fafd,#dde6f0);
+    border:1px solid #9fb0c2;border-top:0;border-radius:0 0 9px 9px;display:flex;align-items:flex-end;
+    justify-content:center;padding-bottom:clamp(9px,1.2vw,16px);color:#5b6b82;
+    font-size:clamp(11px,1.3vw,19px);font-weight:650}
+  .bpBeyaz.basili{background:linear-gradient(180deg,#ffe7b0,#ffc94d)}
+  .bpSiyah{position:absolute;top:0;height:62%;z-index:2;transform:translateX(-50%);
+    background:linear-gradient(180deg,#26334a,#0b1220);
+    border:1px solid #000;border-radius:0 0 7px 7px}
+  .bpSiyah.basili{background:linear-gradient(180deg,#ffc94d,#d99a25)}
+  body.dersMod{overflow:hidden}
+  body.kayit #site,body.kayit #dersBar,body.kayit #dersBasla,body.kayit #dersSonuc{display:none !important}
+  body.kayit #dersEkran{display:block !important}
+  body.kayit #dersSahne{position:fixed;inset:0}
+
+  .perde{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-start;justify-content:center;
+    padding:calc(72px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));
+    background:rgba(5,7,12,.84);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+    overflow-y:auto}
+  .panel{width:100%;max-width:420px;margin:auto;background:linear-gradient(180deg,#131e2f,#0b111b);
+    border:1px solid #24344b;border-radius:26px;padding:26px 22px;text-align:center;
+    box-shadow:0 34px 90px -34px #000}
+  .panelMark{font-size:12px;font-weight:800;letter-spacing:.24em;color:var(--metin);margin-bottom:12px}
+  .panelMark span{color:var(--altin)}
+  .etiket{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.13em;
+    color:var(--altin);background:rgba(255,201,77,.12);border:1px solid rgba(255,201,77,.28);
+    padding:5px 11px;border-radius:999px}
+  .panel h2{margin:13px 0 6px;font-size:25px;letter-spacing:-.5px}
+  .panel p{margin:0;font-size:13.5px;line-height:1.5;color:var(--soluk)}
+  .kurallar{list-style:none;margin:16px 0 20px;padding:0;display:flex;flex-direction:column;
+    gap:7px;text-align:left}
+  .kurallar li{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--soluk)}
+  .kurallar li::before{content:"";width:6px;height:6px;border-radius:99px;background:var(--altin);
+    flex:0 0 auto}
+  .birincil{display:block;width:100%;padding:14px;border-radius:14px;border:0;
+    background:linear-gradient(135deg,#ffd36b,#ffb02e);color:#131313;font-size:15px;font-weight:800;
+    cursor:pointer;text-decoration:none;text-align:center}
+  .birincil:active{transform:scale(.99)}
+  .ikincil{display:block;width:100%;margin-top:8px;padding:13px;border-radius:14px;
+    border:1px solid #2a3b54;background:#121c2c;color:var(--metin);font-size:14px;font-weight:650;
+    cursor:pointer;text-decoration:none;text-align:center}
+  .baglanti{display:inline-block;margin-top:13px;font-size:12.5px;color:var(--soluk);
+    text-decoration:none}
+  .buyukPuan{font-size:76px;font-weight:800;line-height:1;margin:16px 0 4px;color:var(--iyi);
+    font-variant-numeric:tabular-nums;letter-spacing:-3px}
+  .buyukPuan span{font-size:26px;font-weight:700;color:var(--dim);letter-spacing:0}
+  .buyukPuan.kotu{color:var(--kotu)}
+  .yildizlar{display:flex;gap:8px;justify-content:center;margin:10px 0 18px;font-size:27px;
+    color:#2a3b54}
+  .yildizlar .dolu{color:var(--altin);text-shadow:0 0 18px rgba(255,201,77,.5)}
+  .sonucNot{font-size:12px;color:var(--soluk);margin-top:12px}
+
+  /* ---------- atolye ---------- */
+  .atPanel{margin-top:22px;background:linear-gradient(180deg,#101a29,#0b111b);
+    border:1px solid var(--cizgi);border-radius:22px;padding:16px}
+  .sarkiAd{display:block;font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--dim);
+    text-transform:uppercase;margin-bottom:7px}
+  .sarkiAd input{display:block;width:100%;margin-top:7px;padding:11px 13px;border-radius:12px;
+    border:1px solid var(--cizgi);background:#0a111c;color:var(--metin);font-size:15px;
+    font-weight:650}
+  .sarkiAd input:focus{outline:none;border-color:rgba(255,201,77,.5)}
+  .palet{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:15px}
+  .pton{padding:11px 4px;border-radius:12px;border:1px solid var(--cizgi);background:#0f1927;
+    color:var(--metin);font-size:14px;font-weight:700;cursor:pointer;transition:.14s}
+  .pton.secili{background:rgba(255,201,77,.16);border-color:rgba(255,201,77,.55);color:var(--altin)}
+  .izgara{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:14px}
+  .adim{position:relative;aspect-ratio:1/1;border-radius:11px;border:1px solid #1b2739;
+    background:#0b1320;color:var(--dim);font-size:12px;font-weight:700;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;transition:.12s;touch-action:manipulation}
+  .adim .say{position:absolute;top:4px;left:5px;font-size:8px;font-weight:700;color:#31425c}
+  .adim.dolu{background:rgba(76,201,240,.11);border-color:rgba(76,201,240,.32);color:var(--gok)}
+  .adim.calan{border-color:var(--altin);box-shadow:0 0 0 2px rgba(255,201,77,.55);
+    background:rgba(255,201,77,.14);color:var(--altin)}
+  .atBar{display:flex;align-items:center;gap:10px;margin-top:15px}
+  .atBar .birincil{flex:0 0 auto;width:auto;padding:12px 20px}
+  .atBar .ikincil{flex:0 0 auto;width:auto;margin:0;padding:12px 16px}
+  .bpm{flex:1;display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dim)}
+  .bpm input{flex:1;min-width:60px;accent-color:var(--altin)}
+  .bpm b{color:var(--soluk);font-size:12px;min-width:26px;text-align:right;
+    font-variant-numeric:tabular-nums}
+  #roll{display:block;width:100%;height:auto;margin-top:15px;border-radius:14px;
+    border:1px solid #172437;background:#080e18}
+  .atAlt{display:flex;gap:8px;margin-top:12px}
+  .atAlt .ikincil{flex:1;margin:0;padding:11px;font-size:12.5px}
+  .ipucu{margin:13px 0 0;font-size:11.5px;line-height:1.55;color:var(--dim)}
+  .atBadge{display:inline-block;margin-top:8px;font-size:10.5px;font-weight:700;
+    letter-spacing:.06em;color:var(--altin);background:rgba(255,201,77,.1);
+    border:1px solid rgba(255,201,77,.24);padding:4px 9px;border-radius:999px}
+
+  #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));z-index:99;
+    transform:translate(-50%,16px);opacity:0;pointer-events:none;
+    transition:opacity .22s,transform .22s;background:#16233a;border:1px solid #2a3b54;
+    color:var(--metin);font-size:13px;font-weight:600;padding:11px 17px;border-radius:13px;
+    max-width:90vw;text-align:center;box-shadow:0 18px 50px -20px #000}
+  #toast.goster{opacity:1;transform:translate(-50%,0)}
+  @media (max-width:520px){
+    .izgara{grid-template-columns:repeat(4,1fr);gap:8px}
+    .adim{border-radius:14px;font-size:13px}
+    .adim .say{font-size:10px;top:6px;left:8px}
+    .palet{gap:8px}
+  }
+  @media (min-width:820px){
+    #scrHarita{max-width:940px}
+    #scrHarita .liste{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  }
+  @media (min-width:640px){
+    .wrap{padding-top:34px}
+    h1{font-size:23px}
+  }
+</style>
+</head>
+<body>
+<div id="site">
+  <section id="scrHarita" class="wrap" hidden>
+    <header class="head">
+      <div class="brand">
+        <span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M13 22V8l9-2v13" stroke="#0b1220" stroke-width="2.6" stroke-linejoin="round"/><circle cx="10.5" cy="22.5" r="3.2" fill="#0b1220"/><circle cx="19.5" cy="19.5" r="3.2" fill="#0b1220"/></svg></span>
+        <div><h1>nota<span class="vurgu">vakya</span></h1><p>Kulakla başla, nota ile bitir</p></div>
+      </div>
+      <div class="stats">
+        <div><b id="stDers">0</b><span>ders</span></div>
+        <div><b id="stPuan">0</b><span>puan</span></div>
+      </div>
+    </header>
+    <div class="bolum">
+      <div class="bolumTop"><h2>Bölüm 1 · İlk Adımlar</h2><span id="bolumYuzde">%0</span></div>
+      <div class="bar"><i id="bolumBar"></i></div>
+      <p class="bolumAlt"><span id="bolumSayi">0 / 10 ders</span> · bitince Şarkı Atölyesi açılır</p>
+    </div>
+    <div class="profilBar">
+      <button id="profilBtn" class="profilBtn" type="button">
+        <span class="avatar" id="profilAvatar">M</span>
+        <span class="ad" id="profilAd">Misafir</span>
+        <span class="ok">▾</span>
+      </button>
+      <button id="yoneticiBtn" class="yoneticiBtn" type="button">👩‍🏫 Yönetici</button>
+    </div>
+    <div class="gorevKart" id="gorevKart" hidden>
+      <h3>Öğretmeninin görevleri</h3>
+      <ul id="gorevListe"></ul>
+    </div>
+    <main class="liste" id="liste"></main>
+    <div class="atolye">
+      <div class="ikon">🎼</div>
+      <div class="bilgi">
+        <b>Şarkı Atölyesi</b>
+        <i id="atAciklama">10 dersi bitirince açılır</i>
+      </div>
+      <a class="atBtn" href="?atolye=1" id="atBtn">Önizle</a>
+    </div>
+    <a class="serbestKart" href="?ders=1&amp;serbest=1">
+      <span class="ikon">🎹</span>
+      <span><b>Serbest çal</b><i>Ders beklemeden klavyeye dokun</i></span>
+    </a>
+    <div class="midiDurum" id="midiDurum"><span class="nokta"></span><span id="midiMetin">MIDI klavye: takınca otomatik bağlanır</span></div>
+    <div class="altLinkler">
+      <button id="sifirla" type="button">İlerlemeyi sıfırla</button>
+    </div>
+  </section>
+
+  <section id="scrAtolye" class="wrap" hidden>
+    <header class="head">
+      <a id="atGeri" href="index.html" aria-label="Haritaya dön"
+         style="width:36px;height:36px;flex:0 0 auto;border-radius:11px;display:grid;place-items:center;background:#111a28;border:1px solid #1d2a3d;text-decoration:none;font-size:18px">←</a>
+      <div class="brand">
+        <span class="mark" aria-hidden="true">🎼</span>
+        <div><h1>Şarkı Atölyesi</h1><p>Notaları yaz, çal, kaydet</p></div>
+      </div>
+    </header>
+    <div id="atBadge" class="atBadge" hidden>Önizleme · 10. dersin ödülü</div>
+    <div class="atPanel">
+      <label class="sarkiAd" for="sarkiAd">Şarkının adı
+        <input id="sarkiAd" maxlength="40" placeholder="Adsız şarkı" autocomplete="off">
+      </label>
+      <div class="palet" id="palet"></div>
+      <div class="izgara" id="izgara"></div>
+      <div class="atBar">
+        <button id="calBtn" class="birincil" type="button">▶ Çal</button>
+        <label class="bpm" for="bpm">Tempo
+          <input id="bpm" type="range" min="60" max="150" step="5" value="100">
+          <b id="bpmDeger">100</b>
+        </label>
+        <button id="silBtn" class="ikincil" type="button">Temizle</button>
+      </div>
+      <canvas id="roll" width="900" height="320"></canvas>
+      <div class="atAlt">
+        <button id="ornekBtn" class="ikincil" type="button">Örnek yükle</button>
+        <button id="kaydetBtn" class="ikincil" type="button">Kaydet</button>
+      </div>
+      <p class="ipucu">Önce notayı seç, sonra vuruşa dokun. Aynı notaya tekrar dokunursan silinir. 16 vuruşluk küçük bir melodi — istediğin kadar uzatabiliriz.</p>
+    </div>
+  </section>
+</div>
+
+<div id="dersEkran" hidden>
+  <div id="dersBar">
+    <a id="geri" href="index.html" aria-label="Haritaya dön">←</a>
+    <div id="dersBaslik">Ders</div>
+    <div id="dersGorev"></div>
+  </div>
+  <div id="dersSahne"><canvas id="c" width="1080" height="1920"></canvas>
+    <div id="buyukPiyano" hidden>
+      <div class="bpUst">
+        <div class="bpNota" id="bpNota">♪</div>
+        <div class="bpBilgi" id="bpBilgi">Serbest çal <span>— bir tuşa bas, nota canlı portede belirsin</span></div>
+      </div>
+      <canvas id="bpPorte" aria-label="Canlı porte"></canvas>
+      <div class="bpKlavye" id="bpKlavye"></div>
+    </div>
+  </div>
+
+  <div id="dersBasla" class="perde" hidden>
+    <div class="panel">
+      <div class="panelMark">nota<span>vakya</span></div>
+      <span class="etiket" id="baslaEtiket">DERS</span>
+      <h2 id="baslaBaslik">Ders</h2>
+      <p id="baslaAciklama"></p>
+      <ul class="kurallar">
+        <li>5 nota dinleyeceksin</li>
+        <li>4 doğru = ders tamam</li>
+        <li>Yanlışta tekrar deneyebilirsin</li>
+      </ul>
+      <button id="baslaBtn" class="birincil" type="button">Başla</button>
+      <a class="ikincil" id="serbestLink" href="?ders=1&amp;serbest=1">Önce serbest çal</a>
+      <button class="baglanti" id="sesDeneBtn" type="button">🔊 Sesi dene</button>
+      <p class="sonucNot">Ses gelmezse telefonunun sessiz modunu kapat, sesi aç</p>
+    </div>
+  </div>
+
+  <div id="dersSonuc" class="perde" hidden>
+    <div class="panel">
+      <div class="panelMark">nota<span>vakya</span></div>
+      <span class="etiket" id="sonucEtiket">DERS</span>
+      <div class="buyukPuan" id="sonucPuan">0<span>/5</span></div>
+      <div class="yildizlar" id="yildizlar"></div>
+      <p id="sonucMesaj"></p>
+      <a id="sonrakiBtn" class="birincil" href="index.html" style="margin-top:18px">Sonraki ders</a>
+      <button id="tekrarBtn" class="ikincil" type="button">Tekrar dene</button>
+      <a class="baglanti" href="index.html">Haritaya dön</a>
+      <p class="sonucNot" id="sonucNot" hidden></p>
+    </div>
+  </div>
+</div>
+
+<div id="profilPerde" class="perde" hidden>
+  <div class="panel gen">
+    <div class="panelMark">nota<span>vakya</span></div>
+    <h2>Kim çalıyor?</h2>
+    <p id="profilAciklama" style="text-align:left">Profilini seç, kendi ilerlemen kaldığı yerden devam etsin.</p>
+    <div id="profilListe"></div>
+    <div class="panelAltBaslik" id="profilYeniBaslik">Yeni öğrenci</div>
+    <div class="formSatir">
+      <input id="yeniAd" placeholder="Ad" autocomplete="off" maxlength="30">
+      <input id="yeniSoyad" placeholder="Soyad" autocomplete="off" maxlength="30">
+      <button id="yeniEkleBtn" class="formBtn" type="button">Ekle</button>
+    </div>
+    <div class="panelAltBaslik">Sınıf kodu (cihazlar arası senkron)</div>
+    <p style="text-align:left">Öğretmeninin verdiği sınıf kodunu girersen kendi ilerlemen öğretmen panelinde görünür ve görevlerin buraya gelir. Boş bırakırsan hiçbir şey gönderilmez.</p>
+    <div class="formSatir" id="sinifKodForm">
+      <input id="sinifKodInput" placeholder="örn. K7PX4M2A" maxlength="12" autocomplete="off" style="text-transform:uppercase">
+      <button id="sinifKodBtn" class="formBtn" type="button">Kaydet</button>
+    </div>
+    <p id="sinifOgrenciNot" hidden style="text-align:left;margin-top:8px;color:var(--altin)"></p>
+    <p id="sinifDurum" style="text-align:left;margin-top:8px"></p>
+    <button class="ikincil" id="profilKapat" type="button" style="margin-top:16px">Vazgeç</button>
+  </div>
+</div>
+
+<div id="yoneticiPerde" class="perde" hidden>
+  <div class="panel gen">
+    <div class="panelMark">nota<span>vakya</span></div>
+    <div id="yoneticiPinKutu">
+      <h2>👩‍🏫 Yönetici girişi</h2>
+      <div id="pinGirisKutu">
+        <p style="text-align:left">Öğretmen paneli için PIN gir.</p>
+        <div class="formSatir">
+          <input id="pinInput" type="password" inputmode="numeric" placeholder="PIN" autocomplete="off">
+          <button id="pinGirisBtn" class="formBtn" type="button">Giriş</button>
+        </div>
+        <button class="ikincil" id="yoneticiKapatPin" type="button" style="margin-top:12px">Kapat</button>
+      </div>
+      <div id="pinKurKutu" hidden>
+        <p style="text-align:left">İlk kez açıyorsun. Paneli korumak için bir PIN belirle (en az 4 karakter). Varsayılan PIN yok; bu PIN sadece bu cihazda saklanır.</p>
+        <div class="formSatir">
+          <input id="pinYeni" type="password" inputmode="numeric" placeholder="Yeni PIN" autocomplete="off">
+          <input id="pinYeniTekrar" type="password" inputmode="numeric" placeholder="Tekrar" autocomplete="off">
+          <button id="pinKurBtn" class="formBtn" type="button">Kur</button>
+        </div>
+        <button class="ikincil" id="pinKapatKur" type="button" style="margin-top:12px">Kapat</button>
+      </div>
+      <div id="yoneticiOgrenciKutu" hidden>
+        <p style="text-align:left">Bu cihaz bir öğrenci cihazı. Yönetici paneli öğretmen cihazında açılır; öğrenciler buradan PIN kuramaz veya değiştiremez.</p>
+        <button class="ikincil" id="yoneticiKapatOgr" type="button" style="margin-top:12px">Kapat</button>
+      </div>
+    </div>
+    <div id="yoneticiPanel" hidden>
+      <div id="yoneticiIcerik"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+const W = 1080, H = 1920;
+const cv = document.getElementById("c");
+const ctx = cv.getContext("2d", { alpha: false });
+
+/* ------------------------------------------------------------------ palet */
+const C = {
+  bg0: "#06090f", bg1: "#0d1524", bg2: "#16233a",
+  card: "rgba(255,255,255,0.045)", cardLine: "rgba(255,255,255,0.09)",
+  text: "#eef3f9", muted: "#8fa0b8", dim: "#5b6b82",
+  accent: "#ffc94d", accent2: "#4cc9f0", good: "#6ee7b7", bad: "#ef6c6c",
+  white: "#f4f7fb", black: "#0b1220"
+};
+
+/* ------------------------------------------------------------------ notalar */
+const SOL = ["Do", "Do#", "Re", "Re#", "Mi", "Fa", "Fa#", "Sol", "Sol#", "La", "La#", "Si"];
+const LET = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+const nameOf = (midi) => ({ sol: SOL[midi % 12], letter: LET[midi % 12], oct: Math.floor(midi / 12) - 1 });
+const freqOf = (midi) => 440 * Math.pow(2, (midi - 69) / 12);
+
+/* ------------------------------------------------------------------ ders serisi (revize · Bölüm 1)
+   Her ders 5 adım: keşfet (bul, ipucuyla) → birlikte → kulakla bul (duy) → yankı (çal).
+   Klavye hep tam boy [60,72]; derste öğretilen notalar `notalar` ile sınırlı, gerisi silik.
+   Adım tipleri: {tur:"bul", midi, ipucu} · {tur:"duy", midi} · {tur:"yanki", dizi:[...]} */
+const DERSLER = [
+  { no: 1, ad: "Tek tuş: Do", anahtar: "isim", sonraki: "Komşu notalar", aralik: [60, 72], yeni: true,
+    notalar: [60, 72],
+    alt: "İki siyah tuşun solundaki beyaz",
+    ozet: "Sadece Do'yu tanıyacaksın. Önce birlikte bulalım, sonra tek başına.",
+    adimlar: [
+      { tur: "bul", midi: 60, ipucu: true,  baslik: "Do'yu bul",        alt: "İki siyah tuşun solundaki beyaz tuş" },
+      { tur: "bul", midi: 60, ipucu: false, baslik: "Yine Do",           alt: "Bu kez parlamıyor; siyah ikilinin soluna bak" },
+      { tur: "bul", midi: 72, ipucu: true,  baslik: "Aynı Do, üstte",    alt: "İsmi aynı, sesi daha ince" },
+      { tur: "duy", midi: 60,               baslik: "Dinle, hangi Do?",  alt: "İnce mi, kalın mı?" },
+      { tur: "yanki", dizi: [60, 72, 60],   baslik: "Aynı sesi tekrarla", alt: "Dinle, sonra aynısını çal" },
+    ] },
+  { no: 2, ad: "Komşular: Do–Re–Mi", anahtar: "isim", sonraki: "İlk melodim", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64],
+    alt: "Merdivenin ilk üç basamağı",
+    ozet: "Do'nun komşuları Re ve Mi. Adım adım yukarı çıkmayı öğreneceksin.",
+    adimlar: [
+      { tur: "bul", midi: 62, ipucu: true,  baslik: "Re'yi bul",        alt: "Do'nun hemen sağındaki beyaz" },
+      { tur: "bul", midi: 64, ipucu: true,  baslik: "Mi'yi bul",        alt: "Re'nin hemen sağı" },
+      { tur: "duy", midi: 64,               baslik: "Dinle, hangi nota?", alt: "Üç komşudan biri çaldı" },
+      { tur: "duy", midi: 62,               baslik: "Yine dinle",        alt: "Tekrar dinlemek serbest" },
+      { tur: "yanki", dizi: [60, 62, 64],   baslik: "Merdiveni çık",     alt: "Dinle, sonra aynısını çal" },
+    ] },
+  { no: 3, ad: "İlk melodim", anahtar: "isim", sonraki: "Fa ve Sol", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64],
+    alt: "Üç notayla küçük bir şarkı",
+    ozet: "Yeni nota yok; bu ders sadece çalma dersi. Üç notayla melodi kuracaksın.",
+    adimlar: [
+      { tur: "bul", midi: 64, ipucu: false, baslik: "Mi'yi hatırla",     alt: "Do–Re–Mi merdiveninin sonu" },
+      { tur: "duy", midi: 60,               baslik: "Dinle, hangi nota?", alt: "Alçak komşu mu?" },
+      { tur: "yanki", dizi: [64, 62, 60],   baslik: "Merdivenden in",    alt: "Dinle, sonra aynısını çal" },
+      { tur: "yanki", dizi: [60, 62, 62],   baslik: "Küçük motif",       alt: "Aynı notayı tekrar çalmak da müzik" },
+      { tur: "yanki", dizi: [64, 64, 62, 60], baslik: "Mini şarkın",     alt: "Baştan sona sen çalacaksın" },
+    ] },
+  { no: 4, ad: "Fa ve Sol: beş ses", anahtar: "isim", sonraki: "La, Si ve üst Do", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67],
+    alt: "Birlikte her zaman hoş duyulan beş ses",
+    ozet: "Fa ve Sol ekleniyor. Bu beş tuşla yanlış bile güzel çıkar.",
+    adimlar: [
+      { tur: "bul", midi: 65, ipucu: true,  baslik: "Fa'yı bul",        alt: "Üç siyah tuşun solundaki beyaz" },
+      { tur: "bul", midi: 67, ipucu: true,  baslik: "Sol'ü bul",        alt: "Fa'nın hemen sağı" },
+      { tur: "duy", midi: 67, ref: 60,      baslik: "Dinle, hangi nota?", alt: "Önce Do'yu duy, sonra çalan notayı bul" },
+      { tur: "duy", midi: 65,               baslik: "Yine dinle",        alt: "Bu kez tek başına: beş sesten biri" },
+      { tur: "yanki", dizi: [64, 65, 67, 65, 64], baslik: "Beş sesle dalga", alt: "Dinle, sonra aynısını çal" },
+    ] },
+  { no: 5, ad: "Merdiven tamam", anahtar: "isim", sonraki: "Portede okuma (Bölüm 2)", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "La, Si ve en üstteki Do",
+    ozet: "Beyaz merdivenin hepsi tamam. Baştan sona çıkıp ineceksin.",
+    adimlar: [
+      { tur: "bul", midi: 69, ipucu: true,  baslik: "La'yı bul",        alt: "Sol'ün hemen sağı" },
+      { tur: "bul", midi: 71, ipucu: true,  baslik: "Si'yi bul",        alt: "La'nın sağı; üstündeki ince Do'ya dikkat" },
+      { tur: "duy", midi: 72,               baslik: "Dinle, hangi nota?", alt: "Merdivenin en üstü mü?" },
+      { tur: "duy", midi: 69,               baslik: "Yine dinle",        alt: "Tekrar dinlemek serbest" },
+      { tur: "yanki", dizi: [67, 69, 71, 72], baslik: "Zirveye çık",    alt: "Dinle, sonra aynısını çal" },
+    ] },
+  { no: 6, ad: "İniş merdiveni", anahtar: "isim", sonraki: "Yüksek mi, alçak mı?", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Aynı merdiven, bu kez aşağı",
+    ozet: "Şimdi merdivenden inme zamanı. En üstten başla, aşağı yürü.",
+    adimlar: [
+      { tur: "bul", midi: 72, ipucu: false, baslik: "En üstteki Do",     alt: "Merdivenin en üst basamağı" },
+      { tur: "bul", midi: 71, ipucu: false, baslik: "Si'yi hatırla",     alt: "İnce Do'nun hemen altı" },
+      { tur: "duy", midi: 69,               baslik: "Dinle, hangi nota?", alt: "İnişin ortasından biri çaldı" },
+      { tur: "duy", midi: 67,               baslik: "Yine dinle",        alt: "Tekrar dinlemek serbest" },
+      { tur: "yanki", dizi: [72, 71, 69, 67, 65], baslik: "Aşağı yürü", alt: "Dinle, sonra aynısını çal" },
+    ] },
+  { no: 7, ad: "Yüksek mi, alçak mı?", anahtar: "isim", sonraki: "Soru ve cevap", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "İki ses, hangisi daha yüksekti?",
+    ozet: "Artık notaların adını biliyorsun. Bu ders isim değil, yükseklik dersi.",
+    adimlar: [
+      { tur: "karsilastir", midi: 67, dizi: [64, 67], baslik: "Hangisi daha yüksekti?", alt: "İki ses çalacak; yüksek olanı bas" },
+      { tur: "karsilastir", midi: 69, dizi: [69, 65], baslik: "Yine kıyasla",           alt: "Bu kez önce yüksek gelebilir" },
+      { tur: "duy", midi: 71,               baslik: "Dinle, hangi nota?", alt: "Üst basamaklardan biri çaldı" },
+      { tur: "duy", midi: 65,               baslik: "Yine dinle",        alt: "Tekrar dinlemek serbest" },
+      { tur: "yanki", dizi: [65, 67, 69, 71], baslik: "Yukarı sıçra",    alt: "Dinle, sonra aynısını çal" },
+    ] },
+  { no: 8, ad: "Soru ve cevap", anahtar: "isim", sonraki: "Neşeli melodi (1)", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67],
+    alt: "İki cümlelik müzik sohbeti",
+    ozet: "Müzik de konuşmak gibidir: soru sorarsın, cevap verirsin.",
+    adimlar: [
+      { tur: "bul", midi: 67, ipucu: false, baslik: "Sol'ü hatırla",     alt: "Fa'nın hemen sağı" },
+      { tur: "duy", midi: 65,               baslik: "Dinle, hangi nota?", alt: "Beş sesten biri çaldı" },
+      { tur: "yanki", dizi: [60, 62, 64],   baslik: "Soru: Do–Re–Mi",     alt: "Yarım kalmış gibi duyulanı çal" },
+      { tur: "yanki", dizi: [67, 65, 64, 65], baslik: "Cevap: Sol–Fa–Mi–Fa", alt: "Soru nereye gidiyorsa sen de oraya git" },
+      { tur: "yanki", dizi: [60, 62, 64, 67, 65, 64], baslik: "Soru–cevap birlikte", alt: "Baştan sona sen çalacaksın" },
+    ] },
+  { no: 9, ad: "Neşeli melodi (1)", anahtar: "isim", sonraki: "İlk şarkın", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Herkesin bildiği o melodi parça parça",
+    ozet: "Beethoven'ın Neşeli Melodisi'ni (Ode to Joy) parça parça öğreneceksin.",
+    adimlar: [
+      { tur: "bul", midi: 65, ipucu: false, baslik: "Fa'yı hatırla",     alt: "Üç siyah tuşun solundaki beyaz" },
+      { tur: "duy", midi: 64,               baslik: "İlk notayı duy",    alt: "Şarkı Mi ile başlıyor" },
+      { tur: "yanki", dizi: [64, 64, 65, 67], baslik: "Mi Mi Fa Sol",     alt: "Dinle, sonra aynısını çal" },
+      { tur: "yanki", dizi: [67, 65, 64, 62], baslik: "Sol Fa Mi Re",     alt: "Dinle, sonra aynısını çal" },
+      { tur: "yanki", dizi: [60, 60, 62, 64, 64, 62, 62], baslik: "Do Do Re Mi", alt: "Melodinin son cümlesi" },
+    ] },
+  { no: 10, ad: "İlk şarkın", anahtar: "isim", sonraki: "Porteyle tanış (Bölüm 2)", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Neşeli Melodi'yi baştan sona çal",
+    ozet: "Bölüm 1 finali: öğrendiklerinle gerçek bir melodiyi baştan sona çalacaksın.",
+    adimlar: [
+      { tur: "duy", midi: 60,               baslik: "Isınma: alçak Do",  alt: "Bölüm 1'in ilk notası" },
+      { tur: "duy", midi: 72,               baslik: "Isınma: ince Do",   alt: "Aynı ismin öbür katı" },
+      { tur: "yanki", dizi: [60, 62, 64, 65, 67], baslik: "Merdiveni çık", alt: "Dinle, sonra aynısını çal" },
+      { tur: "yanki", dizi: [72, 71, 69, 67], baslik: "Zirveden in",     alt: "Dinle, sonra aynısını çal" },
+      { tur: "yanki", dizi: [64, 64, 65, 67, 67, 65, 64, 62, 60, 60, 62, 64, 64, 62, 62], baslik: "Neşeli Melodi — tamamı", alt: "Dinle ve baştan sona çal" },
+    ] },
+  /* Bölüm 2 · Portede okuma (staff:true → üstte personel çizgileri, prompt altta hap şeritte) */
+  { no: 11, ad: "Porteyle tanış", anahtar: "isim", sonraki: "Do ve Mi'nin yeri (Bölüm 2)", aralik: [60, 72], yeni: true, staff: true,
+    notalar: [60, 64, 67],
+    alt: "Beş çizgi, klavyenin haritası",
+    ozet: "Nota artık yazıyla gösterilecek. Önce üç kolay yeri öğrenelim.",
+    adimlar: [
+      { tur: "oku", midi: 60, baslik: "Portedeki notayı bul", alt: "Defter çizgisindeki Do" },
+      { tur: "oku", midi: 64, baslik: "Yine oku",             alt: "İlk çizgideki Mi" },
+      { tur: "oku", midi: 67, baslik: "Yine oku",             alt: "İkinci çizgideki Sol" },
+      { tur: "oku", midi: 64, baslik: "Son kez oku",          alt: "İlk çizgi yine Mi" },
+      { tur: "yanki", dizi: [60, 64, 67], baslik: "Oku ve tekrarla", alt: "Portede gördüğünü aynen çal" },
+    ] },
+  { no: 12, ad: "Aralara adım at", anahtar: "isim", sonraki: "Çizgilerdekiler (Bölüm 2)", aralik: [60, 72], yeni: true, staff: true,
+    notalar: [60, 62, 64, 65, 67],
+    alt: "Çizgiler arası da bir nota kadar gerçek",
+    ozet: "Re ve Fa çizgide değil, iki çizginin arasındaki aralıkta durur.",
+    adimlar: [
+      { tur: "oku", midi: 62, baslik: "Portedeki notayı bul", alt: "Do ile Mi arasında: Re" },
+      { tur: "oku", midi: 65, baslik: "Yine oku",             alt: "İlk aralıktaki Fa" },
+      { tur: "oku", midi: 60, baslik: "Yine oku",             alt: "Defter çizgisindeki Do" },
+      { tur: "oku", midi: 67, baslik: "Yine oku",             alt: "İkinci çizgideki Sol" },
+      { tur: "yanki", dizi: [60, 62, 64, 65, 67], baslik: "Oku ve tekrarla", alt: "Portede gördüğünü aynen çal" },
+    ] },
+  { no: 13, ad: "Çizgilerdekiler", anahtar: "isim", sonraki: "Aradakiler (Bölüm 2)", aralik: [60, 72], yeni: true, staff: true,
+    notalar: [64, 67, 71],
+    alt: "Mi–Sol–Si: üç çizginin üçü de",
+    ozet: "Personelin üç çizgisini de tek tek çizeceksin. Klavyede hep aynı üç tuş.",
+    adimlar: [
+      { tur: "oku", midi: 64, baslik: "Portedeki notayı bul", alt: "En alt çizgi: Mi" },
+      { tur: "oku", midi: 71, baslik: "Yine oku",             alt: "Üçüncü çizgi: Si" },
+      { tur: "oku", midi: 67, baslik: "Yine oku",             alt: "Ortadaki çizgi: Sol" },
+      { tur: "oku", midi: 71, baslik: "Son kez oku",          alt: "Üst çizgi yine Si" },
+      { tur: "yanki", dizi: [64, 67, 71, 67, 64], baslik: "Üç çizgiyi gez", alt: "Dinle, sonra porteden çal" },
+    ] },
+  { no: 14, ad: "Aradakiler", anahtar: "isim", sonraki: "Hepsi bir arada (Bölüm 2)", aralik: [60, 72], yeni: true, staff: true,
+    notalar: [65, 69, 72],
+    alt: "Fa–La–Do: aralıklar ve üst Do",
+    ozet: "Aralık notaları ve üstteki ince Do'nun çizgisi. Personelin üst sınırındayız.",
+    adimlar: [
+      { tur: "oku", midi: 65, baslik: "Portedeki notayı bul", alt: "En alt aralık: Fa" },
+      { tur: "oku", midi: 69, baslik: "Yine oku",             alt: "İkinci aralık: La" },
+      { tur: "oku", midi: 72, baslik: "Yine oku",             alt: "En üst çizginin üstündeki Do" },
+      { tur: "oku", midi: 65, baslik: "Son kez oku",          alt: "Alt aralık yine Fa" },
+      { tur: "yanki", dizi: [65, 69, 72, 69, 65], baslik: "Aralıkları gez", alt: "Dinle, sonra porteden çal" },
+    ] },
+  { no: 15, ad: "Hepsi bir arada", anahtar: "isim", sonraki: "Defter çizgileri (Bölüm 2)", aralik: [60, 72], yeni: true, staff: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Sekiz beyazın hepsi artık yazıda",
+    ozet: "Bölüm 2'nin yarısı: sekiz beyaz notanın hepsini porteden bulacaksın.",
+    adimlar: [
+      { tur: "oku", midi: 60, baslik: "Portedeki notayı bul", alt: "Defter çizgisindeki alçak Do" },
+      { tur: "oku", midi: 72, baslik: "Yine oku",             alt: "Üstteki ince Do" },
+      { tur: "oku", midi: 71, baslik: "Yine oku",             alt: "Üçüncü çizgi: Si" },
+      { tur: "oku", midi: 65, baslik: "Yine oku",             alt: "İlk aralık: Fa" },
+      { tur: "yanki", dizi: [60, 64, 67, 72], baslik: "Geniş arpej", alt: "Dinle, sonra porteden çal" },
+    ] },
+  { no: 16, ad: "Defter çizgileri", anahtar: "isim", sonraki: "Oku ve bas (Bölüm 2)", aralik: [60, 72], yeni: true, staff: true,
+    notalar: [60, 62, 64],
+    alt: "Personelin altına adım at",
+    ozet: "Üç nota, üç yer: defter çizgisindeki Do ve altındaki Re artık boy hedefi değil, komşu.",
+    adimlar: [
+      { tur: "oku", midi: 62, baslik: "Portedeki notayı bul", alt: "En alt çizginin altı: Re" },
+      { tur: "oku", midi: 60, baslik: "Yine oku",             alt: "Defter çizgisindeki Do" },
+      { tur: "oku", midi: 62, baslik: "Yine oku",             alt: "Çizginin hemen altı yine Re" },
+      { tur: "oku", midi: 64, baslik: "Son kez oku",          alt: "İlk çizgiye dön" },
+      { tur: "yanki", dizi: [62, 60, 64, 60], baslik: "Alttan başla", alt: "Dinle, sonra porteden çal" },
+    ] },
+  { no: 17, ad: "Oku ve bas", anahtar: "isim", sonraki: "Gör, duy, eşleştir (Bölüm 2)", aralik: [60, 72], yeni: true, staff: true,
+    notalar: [60, 62, 64, 65, 67],
+    alt: "İsim ipucu yok, sadece yer var",
+    ozet: "Bu derste alttaki yazı notanın adını söylemiyor. Konumunu sayarak bulacaksın.",
+    adimlar: [
+      { tur: "oku", midi: 67, baslik: "Portedeki notayı bul", alt: "İkinci çizgi" },
+      { tur: "duy", midi: 62,               baslik: "Dinle, hangi nota?", alt: "Alttan biri çaldı" },
+      { tur: "oku", midi: 60, baslik: "Yine oku",             alt: "Defter çizgisi" },
+      { tur: "duy", midi: 65,               baslik: "Yine dinle",        alt: "Tekrar dinlemek serbest" },
+      { tur: "yanki", dizi: [60, 62, 64, 65], baslik: "Oku ve tekrarla", alt: "Portede gördüğünü aynen çal" },
+    ] },
+  { no: 18, ad: "Gör, duy, eşleştir", anahtar: "isim", sonraki: "Porteden mini melodi (Bölüm 2)", aralik: [60, 72], yeni: true, staff: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Önce gör, sonra duy, eşleştir",
+    ozet: "Aynı nota önce portede gösterilecek, sonra çalınacak. Gözünle kulağın aynı tuşta buluşacak.",
+    adimlar: [
+      { tur: "oku", midi: 69, baslik: "Portedeki notayı bul", alt: "İkinci aralık" },
+      { tur: "duy", midi: 69,               baslik: "Aynı sesi duy",    alt: "Az önce gördüğün nota çaldı" },
+      { tur: "oku", midi: 71, baslik: "Yine oku",             alt: "Üçüncü çizgi" },
+      { tur: "duy", midi: 71,               baslik: "Aynı sesi duy",    alt: "Yine az önceki nota" },
+      { tur: "yanki", dizi: [64, 67, 69, 71], baslik: "Dörtlü tırmanış", alt: "Dinle, sonra porteden çal" },
+    ] },
+  { no: 19, ad: "Porteden mini melodi", anahtar: "isim", sonraki: "Bölüm finali: yazılı melodi (Bölüm 2)", aralik: [60, 72], yeni: true, staff: true,
+    notalar: [60, 62, 64, 65, 67],
+    alt: "İlk yazılı melodini okuyorsun",
+    ozet: "Neşeli Melodi'nin ilk cümlesi artık portede yazılı. Okuyup çalacaksın.",
+    adimlar: [
+      { tur: "oku", midi: 64, baslik: "Melodinin ilk notası", alt: "İlk çizgi" },
+      { tur: "yanki", dizi: [64, 64, 65, 67], baslik: "İlk cümle",   alt: "Porteden oku, aynen çal" },
+      { tur: "oku", midi: 67, baslik: "Yine oku",             alt: "İkinci çizgi" },
+      { tur: "yanki", dizi: [67, 65, 64, 62], baslik: "İkinci cümle", alt: "Porteden oku, aynen çal" },
+      { tur: "yanki", dizi: [60, 62, 64], baslik: "Alçak kapanış", alt: "Dinle, sonra porteden çal" },
+    ] },
+  { no: 20, ad: "Bölüm finali: yazılı melodi", anahtar: "isim", sonraki: "Ritim (Bölüm 3)", aralik: [60, 72], yeni: true, staff: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Porteden ilk şarkını oku ve çal",
+    ozet: "Bölüm 2 finali: Neşeli Melodi'nin ilk yarısını baştan sona porteden çalacaksın.",
+    adimlar: [
+      { tur: "duy", midi: 72,               baslik: "Isınma: üst Do",   alt: "Kulağınla bul" },
+      { tur: "oku", midi: 60, baslik: "Isınma: alt Do",         alt: "Defter çizgisi" },
+      { tur: "yanki", dizi: [64, 64, 65, 67], baslik: "Birinci yarı",  alt: "Porteden oku, aynen çal" },
+      { tur: "yanki", dizi: [67, 65, 64, 62], baslik: "Yarımın devamı", alt: "Porteden oku, aynen çal" },
+      { tur: "yanki", dizi: [60, 62, 64, 65, 67], baslik: "Merdivenle kapanış", alt: "Dinle, sonra porteden çal" },
+    ] },
+  /* Bölüm 3 · Ritim (vur = nabız yakala, ritimyanki = ritmi yankıla) */
+  { no: 21, ad: "Vuruş nedir?", anahtar: "isim", sonraki: "Dörtlük nota", aralik: [60, 72], yeni: true,
+    notalar: [60, 64, 67],
+    alt: "Müziğin nabzı: düzenli vuruşlar",
+    ozet: "Şimdi notalara şekil verme zamanı. Önce müziğin nabzını tutmayı öğrenelim: büyük halkaya tam kapanışta dokun.",
+    adimlar: [
+      { tur: "vur", adet: 8, bpm: 75, baslik: "Vuruşu yakala", alt: "Halka küçülüp noktaya değince dokun" },
+      { tur: "vur", adet: 8, bpm: 75, baslik: "Yine yakala",   alt: "Aynı tempo; rahat ol" },
+      { tur: "duy", midi: 60,               baslik: "Dinle, hangi nota?", alt: "Isınma sorusu" },
+      { tur: "duy", midi: 67,               baslik: "Yine dinle",        alt: "Tekrar dinlemek serbest" },
+      { tur: "ritimyanki", desen: [0, 1, 2, 3], bpm: 90, baslik: "Dört eşit vuruş", alt: "Dinle, sonra aynı tempoda dokun" },
+    ] },
+  { no: 22, ad: "Dörtlük nota", anahtar: "isim", sonraki: "Sekizlik adımlar", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65],
+    alt: "Bir vuruş = bir dörtlük nota",
+    ozet: "Her vuruş bir notaya denk gelir. Bu, müziğin temel adımı: dörtlük nota.",
+    adimlar: [
+      { tur: "vur", adet: 8, bpm: 80, baslik: "Dörtlük vuruş", alt: "Her vuruş bir adım" },
+      { tur: "ritimyanki", desen: [0, 1, 2, 3], bpm: 80, baslik: "Dört dörtlük", alt: "Dinle, sonra aynısını dokun" },
+      { tur: "ritimyanki", desen: [0, 1, 2, 3, 4], bpm: 80, baslik: "Beş vuruş", alt: "Saymaya devam et" },
+      { tur: "duy", midi: 65,               baslik: "Dinle, hangi nota?", alt: "Beş sesten biri çaldı" },
+      { tur: "yanki", dizi: [60, 62, 64, 65], baslik: "Dörtlüklerle yürü", alt: "Dinle, sonra aynısını çal" },
+    ] },
+  { no: 23, ad: "Sekizlik adımlar", anahtar: "isim", sonraki: "Sus (dinlenme)", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67],
+    alt: "Bir vuruşu ikiye böl",
+    ozet: "Vuruşu yarıya bölersen sekizlik notalar çıkar: aynı sürede iki küçük adım.",
+    adimlar: [
+      { tur: "ritimyanki", desen: [0, 0.5, 1, 1.5, 2], bpm: 72, baslik: "Yarım vuruşlar", alt: "Dinle, sonra aynısını dokun" },
+      { tur: "ritimyanki", desen: [0, 1, 1.5, 2, 2.5, 3], bpm: 72, baslik: "Karma adımlar", alt: "Yarılar ikinci yarıda" },
+      { tur: "vur", adet: 8, bpm: 90, baslik: "Nabzı yine yakala", alt: "Şimdi biraz daha hızlı" },
+      { tur: "duy", midi: 64,               baslik: "Dinle, hangi nota?", alt: "Beş sesten biri çaldı" },
+      { tur: "yanki", dizi: [64, 65, 67, 65, 64], baslik: "Hızlı dalga", alt: "Dinle, sonra aynısını çal" },
+    ] },
+  { no: 24, ad: "Sus (dinlenme)", anahtar: "isim", sonraki: "İki vuruşluk ölçü", aralik: [60, 72], yeni: true,
+    notalar: [60, 64, 65, 67],
+    alt: "Dokunma, bekle: sessizlik de müziktir",
+    ozet: "Müzikte sessizlik de bir işaret: sus. Ritmin içinde boşluk bırakmayı öğreneceksin.",
+    adimlar: [
+      { tur: "ritimyanki", desen: [0, 1, 3, 4, 5, 6], bpm: 80, baslik: "Ortada sus var", alt: "Üçüncü vuruşta dokunma, bekle" },
+      { tur: "ritimyanki", desen: [0, 2, 3, 4], bpm: 80, baslik: "Baştan sus", alt: "İkinci vuruş sessiz" },
+      { tur: "vur", adet: 8, bpm: 80, olcu: 2, baslik: "Susarak say", alt: "Sessiz vuruşta içinden say" },
+      { tur: "duy", midi: 60,               baslik: "Dinle, hangi nota?", alt: "Dört sesten biri çaldı" },
+      { tur: "yanki", dizi: [67, 65, 64, 60], baslik: "Boşlukla çal", alt: "Dinle, sonra aynısını çal" },
+    ] },
+  { no: 25, ad: "İki vuruşluk ölçü", anahtar: "isim", sonraki: "Metronomla çal", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67],
+    alt: "Vuruşlar çiftler halinde gruplanır",
+    ozet: "Vuruşlar tek başına değil, küçük gruplar hâlinde akar: ölçü. Önce iki vuruşluk ölçü.",
+    adimlar: [
+      { tur: "vur", adet: 8, bpm: 80, olcu: 2, baslik: "İki vuruşluk ölçü", alt: "Büyük vuruş her ölçünün başı" },
+      { tur: "ritimyanki", desen: [0, 1, 2, 3], bpm: 80, baslik: "İki ölçü", alt: "Dinle, sonra aynısını dokun" },
+      { tur: "ritimyanki", desen: [0, 1, 2, 3, 4, 5], bpm: 80, baslik: "Üç ölçü", alt: "Büyük vuruşu hisset" },
+      { tur: "duy", midi: 62,               baslik: "Dinle, hangi nota?", alt: "Beş sesten biri çaldı" },
+      { tur: "yanki", dizi: [60, 62, 64, 62, 60], baslik: "Ölçüyle yürü", alt: "Dinle, sonra aynısını çal" },
+    ] },
+  { no: 26, ad: "Metronomla çal", anahtar: "isim", sonraki: "Uzun–kısa oyunları", aralik: [60, 72], yeni: true,
+    notalar: [60, 64, 67, 69, 72],
+    alt: "Tempo değişse de nabız sende",
+    ozet: "Metronom hızlanır, yavaşlar; senin nabzın senkron kalır. Tempo kontrolü başlıyor.",
+    adimlar: [
+      { tur: "vur", adet: 8, bpm: 60, baslik: "Yavaş tempo", alt: "Rahat rahat yakala" },
+      { tur: "vur", adet: 8, bpm: 100, baslik: "Hızlı tempo", alt: "Acele etme, metronomla yürü" },
+      { tur: "ritimyanki", desen: [0, 1, 2, 3], bpm: 100, baslik: "Hızlı yankı", alt: "Dinle, sonra aynısını dokun" },
+      { tur: "duy", midi: 72,               baslik: "Dinle, hangi nota?", alt: "İnce Do mu, başka mı?" },
+      { tur: "yanki", dizi: [60, 64, 67, 69], baslik: "Arpej yürüyüşü", alt: "Dinle, sonra aynısını çal" },
+    ] },
+  { no: 27, ad: "Uzun–kısa oyunları", anahtar: "isim", sonraki: "Ritmi kulağınla bul", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69],
+    alt: "Uzun ve kısa sürelerin dansı",
+    ozet: "Bir notanın süresi diğerinden uzun olabilir. Uzun–kısa örüntülerini kulakla ayırt edeceksin.",
+    adimlar: [
+      { tur: "ritimyanki", desen: [0, 2, 3, 4], bpm: 80, baslik: "Uzun, sonra kısa kısa", alt: "Dinle, sonra aynısını dokun" },
+      { tur: "ritimyanki", desen: [0, 1, 3, 4], bpm: 80, baslik: "Kısa kısa, sonra uzun", alt: "Dinle, sonra aynısını dokun" },
+      { tur: "ritimyanki", desen: [0, 3, 4, 5], bpm: 80, baslik: "Çok uzun, sonra iki kısa", alt: "Dinle, sonra aynısını dokun" },
+      { tur: "duy", midi: 65,               baslik: "Dinle, hangi nota?", alt: "Altı sesten biri çaldı" },
+      { tur: "yanki", dizi: [64, 65, 67, 69], baslik: "Uzun yürüyüş", alt: "Dinle, sonra aynısını çal" },
+    ] },
+  { no: 28, ad: "Ritmi kulağınla bul", anahtar: "isim", sonraki: "Ritimli melodi", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69],
+    alt: "Kıyasla adımının ritim versiyonu",
+    ozet: "Artık ritimleri de kulakla çözüyorsun. Dikkat: yarım vuruşlar ve suslar karışabilir.",
+    adimlar: [
+      { tur: "ritimyanki", desen: [0, 1, 1.5, 2.5, 3.5, 4], bpm: 75, baslik: "Karışık ritim", alt: "Dinle, sonra aynısını dokun" },
+      { tur: "vur", adet: 12, bpm: 100, baslik: "Hızlı vuruşlar", alt: "On iki vuruş yakala" },
+      { tur: "ritimyanki", desen: [0, 0.5, 1, 2, 3], bpm: 80, baslik: "Yarılarla başla", alt: "Dinle, sonra aynısını dokun" },
+      { tur: "duy", midi: 60,               baslik: "Dinle, hangi nota?", alt: "Altı sesten biri çaldı" },
+      { tur: "yanki", dizi: [64, 64, 65, 67], baslik: "Melodiye ısın", alt: "Dinle, sonra aynısını çal" },
+    ] },
+  { no: 29, ad: "Ritimli melodi", anahtar: "isim", sonraki: "Bölüm finali: ritmik şarkı", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Nota + ritim bir arada",
+    ozet: "Bölüm 1'deki melodiyi ritmiyle çalacaksın: önce ritim yankısı, sonra melodinin kendisi.",
+    adimlar: [
+      { tur: "ritimyanki", desen: [0, 1, 2, 3], bpm: 90, baslik: "Melodinin ritmi", alt: "Dinle, sonra aynısını dokun" },
+      { tur: "yanki", dizi: [64, 64, 65, 67], baslik: "İlk cümle", alt: "Dinle, sonra aynısını çal" },
+      { tur: "ritimyanki", desen: [0, 1, 2, 3, 4, 5], bpm: 90, baslik: "Uzun ritim", alt: "Dinle, sonra aynısını dokun" },
+      { tur: "yanki", dizi: [67, 65, 64, 62], baslik: "İkinci cümle", alt: "Dinle, sonra aynısını çal" },
+      { tur: "yanki", dizi: [60, 60, 62, 64, 64, 62, 62], baslik: "Kapanış cümlesi", alt: "Dinle, sonra aynısını çal" },
+    ] },
+  { no: 30, ad: "Bölüm finali: ritmik şarkı", anahtar: "isim", sonraki: "Siyah tuşlar (Bölüm 4)", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Neşeli Melodi, ritmiyle tam hâli",
+    ozet: "Bölüm 3 finali: vuruşu tut, ritmi yankıla, sonra Neşeli Melodi'yi ritminde çal.",
+    adimlar: [
+      { tur: "vur", adet: 12, bpm: 95, baslik: "Final nabzı", alt: "On iki vuruş yakala" },
+      { tur: "ritimyanki", desen: [0, 1, 2, 3, 4, 5, 6], bpm: 90, baslik: "Yedi vuruşluk ritim", alt: "Dinle, sonra aynısını dokun" },
+      { tur: "yanki", dizi: [64, 64, 65, 67, 67, 65, 64, 62], baslik: "Melodinin ilk yarısı", alt: "Dinle, sonra aynısını çal" },
+      { tur: "yanki", dizi: [60, 60, 62, 64, 64, 62, 62], baslik: "Melodinin sonu", alt: "Dinle, sonra aynısını çal" },
+      { tur: "yanki", dizi: [64, 64, 65, 67, 67, 65, 64, 62, 60, 60, 62, 64, 64, 62, 62], baslik: "Neşeli Melodi — tamamı", alt: "Dinle ve baştan sona çal" },
+    ] },
+  /* Bölüm 4 · Siyah tuşlar ve akorlar */
+  { no: 31, ad: "Siyah tuşların haritası", anahtar: "isim", sonraki: "Diyez: yarım adım yukarı", aralik: [60, 72], yeni: true,
+    notalar: [60, 61, 62, 63, 64],
+    alt: "İki ve üçlü gruplar: siyahların pusulası",
+    ozet: "Beyazların arası boş değil: siyah tuşlar 2'li ve 3'lü gruplar hâlinde dizilir. Haritayı öğrenelim.",
+    adimlar: [
+      { tur: "bul", midi: 61, ipucu: true,  baslik: "İlk siyahı bul", alt: "İki siyah tuşun solundaki" },
+      { tur: "bul", midi: 63, ipucu: true,  baslik: "İkinci siyahı bul", alt: "İki siyah tuşun sağındaki" },
+      { tur: "duy", midi: 61,               baslik: "Dinle, hangi nota?", alt: "Beş sesten biri çaldı" },
+      { tur: "duy", midi: 63,               baslik: "Yine dinle",        alt: "Tekrar dinlemek serbest" },
+      { tur: "yanki", dizi: [60, 61, 62, 63, 64], baslik: "Merdiven + siyahlar", alt: "Dinle, sonra aynısını çal" },
+    ] },
+  { no: 32, ad: "Diyez: yarım adım yukarı", anahtar: "isim", sonraki: "Bemol: yarım adım aşağı", aralik: [60, 72], yeni: true,
+    notalar: [60, 61, 62, 64, 65],
+    alt: "Do# = Do'nun hemen üstündeki siyah",
+    ozet: "Bir notayı yarım adım yukarı kaydırırsan diyez olur: Do# işareti (#) sesi biraz yukarı taşır.",
+    adimlar: [
+      { tur: "bul", midi: 61, ipucu: true,  baslik: "Do#'yi bul", alt: "Do'nun hemen sağındaki siyah" },
+      { tur: "duy", midi: 61,               baslik: "Dinle, hangi nota?", alt: "Beş sesten biri çaldı" },
+      { tur: "duy", midi: 62,               baslik: "Yine dinle",        alt: "Tekrar dinlemek serbest" },
+      { tur: "bul", midi: 60, ipucu: false, baslik: "Do'yu hatırla", alt: "Diyezden önceki beyaz" },
+      { tur: "yanki", dizi: [60, 61, 62, 61, 60], baslik: "Yarım adım gel-git", alt: "Dinle, sonra aynısını çal" },
+    ] },
+  { no: 33, ad: "Bemol: yarım adım aşağı", anahtar: "isim", sonraki: "Aynı ses, iki isim", aralik: [60, 72], yeni: true,
+    notalar: [61, 62, 63, 64],
+    alt: "Reb = Re'nin hemen solundaki siyah",
+    ozet: "Aynı tuşun öbür adı: Re'yi yarım adım aşağı indirirsen Reb. Bemol (b) sesi biraz aşağı taşır.",
+    adimlar: [
+      { tur: "bul", midi: 61, gorunurIsim: "Reb", ipucu: true, baslik: "Reb'i bul", alt: "Re'nin solundaki siyah (Do# ile aynı tuş)" },
+      { tur: "bul", midi: 63, gorunurIsim: "Mib", ipucu: true, baslik: "Mib'i bul", alt: "Mi'nin solundaki siyah (Re# ile aynı tuş)" },
+      { tur: "duy", midi: 61,               baslik: "Dinle, hangi nota?", alt: "Dört sesten biri çaldı" },
+      { tur: "duy", midi: 63,               baslik: "Yine dinle",        alt: "Tekrar dinlemek serbest" },
+      { tur: "yanki", dizi: [62, 61, 62, 64], baslik: "Re ile Reb arasında", alt: "Dinle, sonra aynısını çal" },
+    ] },
+  { no: 34, ad: "Aynı ses, iki isim", anahtar: "isim", sonraki: "Diyezsiz dost: Do majör", aralik: [60, 72], yeni: true,
+    notalar: [60, 61, 62, 63, 64, 65],
+    alt: "Do# ile Reb aynı tuş, iki etiket",
+    ozet: "Aynı sesin iki adı olabilir: Do# dediğin tuş Reb'dir de. Etiket değişir, ses aynı kalır.",
+    adimlar: [
+      { tur: "bul", midi: 61, gorunurIsim: "Reb", ipucu: false, baslik: "Reb'i bul", alt: "Bir önceki dersin siyahı" },
+      { tur: "bul", midi: 61, gorunurIsim: "Do#", ipucu: false, baslik: "Şimdi Do# de", alt: "Aynı tuş, öbür adı" },
+      { tur: "duy", midi: 63,               baslik: "Dinle, hangi nota?", alt: "Altı sesten biri çaldı" },
+      { tur: "duy", midi: 61,               baslik: "Yine dinle",        alt: "Tekrar dinlemek serbest" },
+      { tur: "yanki", dizi: [60, 61, 62, 61, 60], etiket: { 61: "Reb" }, baslik: "İki isimli yol", alt: "Dinle, sonra aynısını çal" },
+    ] },
+  { no: 35, ad: "Diyezsiz dost: Do majör", anahtar: "isim", sonraki: "Mutlu akor: Do–Mi–Sol", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Beyazların hepsi: en doğal dizi",
+    ozet: "Siyah tuş kullanmayan dizi: Do majör. Sekiz beyazın hepsi, hiç diyez yok. Bölümün yarısı tamam.",
+    adimlar: [
+      { tur: "bul", midi: 65, ipucu: false, baslik: "Fa'yı hatırla", alt: "Üç siyahın solundaki beyaz" },
+      { tur: "duy", midi: 69,               baslik: "Dinle, hangi nota?", alt: "Sekiz sesten biri çaldı" },
+      { tur: "duy", midi: 71,               baslik: "Yine dinle",        alt: "Tekrar dinlemek serbest" },
+      { tur: "yanki", dizi: [60, 62, 64, 65, 67, 69, 71, 72], baslik: "Diziyi çık", alt: "Dinle, sonra aynısını çal" },
+      { tur: "yanki", dizi: [72, 71, 69, 67, 65, 64, 62, 60], baslik: "Diziyi in", alt: "Dinle, sonra aynısını çal" },
+    ] },
+  { no: 36, ad: "Mutlu akor: Do–Mi–Sol", anahtar: "isim", sonraki: "Üç nota birden", aralik: [60, 72], yeni: true,
+    notalar: [60, 64, 67],
+    alt: "Üç nota aynı anda: akor",
+    ozet: "Üç notayı aynı anda basarsan akor olur. Do–Mi–Sol, en mutlu akorlardan biri.",
+    adimlar: [
+      { tur: "bul", midi: 64, ipucu: false, baslik: "Mi'yi hatırla", alt: "Akorun ortanca notası" },
+      { tur: "akor", dizi: [60, 64, 67], baslik: "Do akorunu bul", alt: "Üç tuşun üçüne de bas" },
+      { tur: "akor", dizi: [60, 64, 67], baslik: "Yine akor", alt: "Sıra önemli değil, üçünü de bul" },
+      { tur: "duy", midi: 60,               baslik: "Dinle, hangi nota?", alt: "Akorun kökü çaldı" },
+      { tur: "yanki", dizi: [60, 64, 67, 64, 60], baslik: "Akoru gez", alt: "Dinle, sonra aynısını çal" },
+    ] },
+  { no: 37, ad: "Üç nota birden", anahtar: "isim", sonraki: "Minör renk: Mi–Sol–Si", aralik: [60, 72], yeni: true,
+    notalar: [65, 69, 72],
+    alt: "Fa–La–Do: üstteki üçlü",
+    ozet: "Üç nota birden çalmak alışkanlık oldu. Şimdi Fa akoru: Fa–La–Do.",
+    adimlar: [
+      { tur: "bul", midi: 69, ipucu: false, baslik: "La'yı hatırla", alt: "Fa akorunun ortası" },
+      { tur: "akor", dizi: [65, 69, 72], baslik: "Fa akorunu bul", alt: "Üç tuşun üçüne de bas" },
+      { tur: "duy", midi: 72,               baslik: "Dinle, hangi nota?", alt: "Akorun üstü çaldı" },
+      { tur: "akor", dizi: [65, 69, 72], baslik: "Yine Fa akoru", alt: "Üçünü de bul" },
+      { tur: "yanki", dizi: [65, 69, 72, 69, 65], baslik: "Fa akorunu gez", alt: "Dinle, sonra aynısını çal" },
+    ] },
+  { no: 38, ad: "Minör renk: Mi–Sol–Si", anahtar: "isim", sonraki: "Kalın kök + melodi", aralik: [60, 72], yeni: true,
+    notalar: [64, 67, 71],
+    alt: "Aynı aralıklar, daha hüzünlü renk",
+    ozet: "Mi–Sol–Si üçlüsü minör renkte duyulur: biraz daha hüzünlü, daha sakin. Majörden farkı hisset.",
+    adimlar: [
+      { tur: "bul", midi: 71, ipucu: false, baslik: "Si'yi hatırla", alt: "Minör akorun üstü" },
+      { tur: "akor", dizi: [64, 67, 71], baslik: "Minör akoru bul", alt: "Üç tuşun üçüne de bas" },
+      { tur: "akor", dizi: [64, 67, 71], baslik: "Yine minör akor", alt: "Rengini dinle" },
+      { tur: "duy", midi: 64,               baslik: "Dinle, hangi nota?", alt: "Akorun kökü çaldı" },
+      { tur: "yanki", dizi: [64, 67, 71, 67, 64], baslik: "Minörü gez", alt: "Dinle, sonra aynısını çal" },
+    ] },
+  { no: 39, ad: "Kalın kök + melodi", anahtar: "isim", sonraki: "Final: kendi şarkın", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Önce kök, sonra üstünde melodi",
+    ozet: "Şarkılar kök sesin üstünde kurulur: önce kalın Do, sonra onun üstünde gezinen melodi.",
+    adimlar: [
+      { tur: "duy", midi: 60,               baslik: "Kökü duy", alt: "En alttaki Do çaldı" },
+      { tur: "akor", dizi: [60, 64, 67], baslik: "Kök ve akor", alt: "Üç tuşun üçüne de bas" },
+      { tur: "yanki", dizi: [60, 67, 69, 67], baslik: "Kökten göğe çık", alt: "Dinle, sonra aynısını çal" },
+      { tur: "yanki", dizi: [60, 64, 67, 72], baslik: "Kökten akor üstüne", alt: "Dinle, sonra aynısını çal" },
+      { tur: "yanki", dizi: [60, 67, 65, 64, 62, 60], baslik: "Köke dönüş", alt: "Dinle, sonra aynısını çal" },
+    ] },
+  { no: 40, ad: "Final: kendi şarkın", anahtar: "isim", sonraki: "Kurs tamam!", aralik: [60, 72], yeni: true,
+    notalar: [60, 61, 62, 64, 65, 67, 69, 71, 72],
+    alt: "40 dersin hepsi bir arada",
+    ozet: "Kurs finali: siyah tuşlar, ritim, akorlar ve melodi bir arada. Öğrendiklerini tek derste topla.",
+    adimlar: [
+      { tur: "duy", midi: 61,               baslik: "Siyah tuşu duy", alt: "Do# mı, başka mı?" },
+      { tur: "ritimyanki", desen: [0, 1, 3, 4], bpm: 85, baslik: "Ritim finali", alt: "Dinle, sonra aynısını dokun" },
+      { tur: "akor", dizi: [60, 64, 67], baslik: "Do akoru", alt: "Üç tuşun üçüne de bas" },
+      { tur: "yanki", dizi: [64, 64, 65, 67, 67, 65, 64, 62], baslik: "Neşeli Melodi", alt: "Dinle, sonra aynısını çal" },
+      { tur: "akor", dizi: [65, 69, 72], baslik: "Final akoru: Fa", alt: "Kursu akorla kapat" },
+    ] },
+];
+const QS = new URLSearchParams(location.search);
+const SERBEST = QS.get("serbest") === "1";
+const KAYIT = QS.get("demo") === "1";
+const SIFIR = QS.get("sıfır") === "1";
+const BAS = QS.get("bas") === "1";  // tam beginner modu (muzik bilmeyen)
+let SORU_SAYISI = 5;
+let GECME = 4;
+if (SIFIR) {
+  SORU_SAYISI = 3;
+  GECME = 2;
+  // localStorage sıfırla
+  try { localStorage.setItem('nota.progress.v1', JSON.stringify({ biten: {}, enSon: 0, tamam: {} })); } catch (e) {}
+  // enSon'ı 1 yaparak 1. dersin açılmasını sağla
+  try { localStorage.setItem('nota.atolye.v1', JSON.stringify({ ad: "", adimlar: new Array(16).fill(null), bpm: 100, t: Date.now() })); } catch (e) {}
+}
+// ---- BAŞLANGIÇ (tam beginner) ayarları ----
+if (BAS) {
+  // Quiz: 2 soru, 1'si yeterli; seçenekler 2 (basit basit)
+  SORU_SAYISI = 2;
+  GECME = 1;
+  // localStorage'ı temizle (önceki ilerleme silinir)
+  try { localStorage.setItem('nota.progress.v1', JSON.stringify({ biten: {}, enSon: 0, tamam: {} })); } catch (e) {}
+  try { localStorage.setItem('nota.atolye.v1', JSON.stringify({ ad: "", adimlar: new Array(16).fill(null), bpm: 60, t: Date.now() })); } catch (e) {}
+  // BAS modunda dersler 1→2→3 zorunlu; her ders ≥1 puan = geçer (GECME=1)
+  // Quiz her soru 2 seçenektir; basit isimlerle (Do/Re gibi)
+}
+const DERS = DERSLER.find((d) => String(d.no) === (QS.get("ders") || (BAS ? "1" : (SIFIR ? "1" : "1")))) || DERSLER[0];
+const BOLUM_BOY = 10; // Bölüm 1 boyu (Şarkı Atölyesi Bölüm 1 bitince açılır)
+const TOPLAM_DERS = 40; // kurs yol haritası: Bölüm 2-4 geldikçe dersler açılır, gerisi "Yakında"
+if (DERS.yeni) SORU_SAYISI = DERS.adimlar.length; // ?bas/?sıfır kısayolları yeni akışta geçersiz
+const labelOf = (m) => {
+  const n = nameOf(m);
+  return DERS.anahtar === "oktav" ? `${n.sol}${n.oct}` : n.sol;
+};
+
+/* klavye, dersin araligina gore kurulur */
+const WHITES = [], BLACKS = [];
+{
+  let wi = 0;
+  for (let m = DERS.aralik[0]; m <= DERS.aralik[1]; m++) {
+    const nm = nameOf(m);
+    if (nm.letter.includes("#")) BLACKS.push({ midi: m, sol: nm.sol, letter: nm.letter, after: wi - 1 });
+    else { WHITES.push({ midi: m, sol: nm.sol, letter: nm.letter }); wi++; }
+  }
+}
+const ALL = {};
+for (const w of WHITES) ALL[w.midi] = w;
+for (const b of BLACKS) ALL[b.midi] = b;
+
+/* ------------------------------------------------------------------ geometri */
+const PAD = 60;
+const KB = { x: 40, y: 1150, w: 1000, h: 470, whiteW: 1000 / WHITES.length,
+             blackW: (1000 / WHITES.length) * 0.62, blackH: 292 };
+const STAFF = { x: 60, y: 250, w: 960, h: 440, line: 38, top: 342, left: 210, right: 940 };
+const REPLAY_KUTU = { x: W / 2 - 170, y: 618, w: 340, h: 56 }; // prototipte "tekrar dinle" butonu (prompt kartı içinde)
+const STAFF_REPLAY_KUTU = { x: W / 2 - 170, y: 882, w: 340, h: 56 }; // porte derslerinde alt şeritteki "tekrar dinle"
+const TAP_KUTU = { x: W / 2 - 170, y: 405, w: 340, h: 175 }; // ritim adımlarında büyük dokunma alanı
+
+/* ------------------------------------------------------------------ durum */
+function freshState() {
+  return {
+    phase: "intro", phaseT0: 0,
+    pressed: new Map(),          // midi -> t0
+    staff: [],                   // {midi, t0}
+    particles: [],
+    quiz: { on: false, target: null, options: [], chosen: null, result: null, wrong: [], t0: 0 },
+    meydan: { on: false, midi: null, options: [], t0: 0 },
+    streak: 0, correct: 0, asked: 0,
+    flash: null,
+    lastNote: null
+  };
+}
+let S = freshState();
+let tNow = 0;
+let TL = null;
+let audio = null;
+
+/* canli ders akisi (demo/kayit modunda kullanilmaz) */
+const LIVE = {
+  aktif: false, serbest: SERBEST, gorev: 0, hedef: null,
+  puan: 0, denendi: false, gecis: false,
+  proto: null // revize akış durumu: {tur, adim, midi, dizi, index, feedback, zamanlayicilar}
+};
+const protoAktif = () => !KAYIT && !!DERS.yeni;
+
+/* ------------------------------------------------------------------ ses */
+/* Gerçek piyano: Salamander Grand (Yamaha C5) örnekleri, app/sounds/ altında.
+   Örnekler küçük üçürlü aralıklarla (C, Ds, Fs, A, C) alındı; aradaki notalar
+   playbackRate ile o örneğin üzerinden üretiliyor. Yüklenemezse sentez yedek devreye girer. */
+const PIANO_ORNEKLER = [
+  { midi: 60, ad: "C4" }, { midi: 63, ad: "Ds4" }, { midi: 66, ad: "Fs4" },
+  { midi: 69, ad: "A4" }, { midi: 72, ad: "C5" },
+];
+const pianoBuffers = new Map(); // örnek midi -> AudioBuffer
+const pianoHata = new Set();
+let pianoBaslatildi = false;
+function pianoOrnekBul(midi) {
+  let sec = PIANO_ORNEKLER[0];
+  for (const o of PIANO_ORNEKLER) if (midi >= o.midi) sec = o;
+  return sec;
+}
+function pianoYukle() {
+  if (pianoBaslatildi || !audio) return;
+  pianoBaslatildi = true;
+  for (const o of PIANO_ORNEKLER) {
+    fetch(`sounds/${o.ad}.mp3`)
+      .then((r) => { if (!r.ok) throw new Error("http " + r.status); return r.arrayBuffer(); })
+      .then((ab) => audio.decodeAudioData(ab))
+      .then((buf) => { pianoBuffers.set(o.midi, buf); })
+      .catch(() => { pianoHata.add(o.midi); });
+  }
+}
+function ensureAudio() {
+  if (!audio) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audio = new AC();
+  }
+  if (audio && audio.state === "suspended") audio.resume();
+  if (audio) pianoYukle();
+  return audio;
+}
+let sesKilidiAcildi = false;
+function sesAc() {
+  const ac = ensureAudio();
+  if (!ac) return;
+  if (!sesKilidiAcildi) {
+    sesKilidiAcildi = true;
+    // iOS Safari: kullanıcı hareketi icinde sessiz bir tampon calmak
+    // ses oturumunu "oynatma" kategorisine gecirip kilidi acar.
+    try {
+      const b = ac.createBuffer(1, Math.max(1, Math.floor(ac.sampleRate * 0.1)), ac.sampleRate);
+      const src = ac.createBufferSource();
+      const g = ac.createGain();
+      g.gain.value = 0;
+      src.buffer = b;
+      src.connect(g); g.connect(ac.destination);
+      src.start();
+    } catch (e) {}
+    if (ac.state === "suspended") ac.resume();
+  }
+}
+function playNote(midi, dur = 1.1, gain = 0.16) {
+  const ac = ensureAudio(); if (!ac) return;
+  const ornek = pianoOrnekBul(midi);
+  const buf = pianoBuffers.get(ornek.midi);
+  if (buf) {
+    const t = ac.currentTime;
+    const src = ac.createBufferSource();
+    src.buffer = buf;
+    src.playbackRate.value = Math.pow(2, (midi - ornek.midi) / 12);
+    const g = ac.createGain();
+    const tepe = Math.min(0.85, gain * 3.4);
+    const sure = Math.max(0.35, dur);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(tepe, t + 0.008);
+    g.gain.setValueAtTime(tepe, t + Math.max(0.008, sure - 0.12));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + sure);
+    src.connect(g); g.connect(ac.destination);
+    src.start(t); src.stop(t + sure + 0.05);
+    return;
+  }
+  // yedek: örnekler yüklenirken ya da yüklenemezse sentez sesi
+  const f = freqOf(midi), t = ac.currentTime;
+  const g = ac.createGain();
+  g.connect(ac.destination);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(gain, t + 0.012);
+  g.gain.exponentialRampToValueAtTime(gain * 0.35, t + 0.22);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  for (const [mult, vol] of [[1, 1], [2, 0.34], [3, 0.12], [4.01, 0.06]]) {
+    const o = ac.createOscillator();
+    o.type = "triangle";
+    o.frequency.value = f * mult;
+    const og = ac.createGain();
+    og.gain.value = vol;
+    o.connect(og); og.connect(g);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+}
+function playTick(vurgu = false) {
+  const ac = ensureAudio(); if (!ac) return;
+  const t = ac.currentTime;
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = "sine"; o.frequency.value = vurgu ? 620 : 920;
+  g.gain.setValueAtTime(vurgu ? 0.2 : 0.13, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+  o.connect(g); g.connect(ac.destination);
+  o.start(t); o.stop(t + 0.1);
+}
+function playWrong() {
+  const ac = ensureAudio(); if (!ac) return;
+  const t = ac.currentTime;
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = "sawtooth"; o.frequency.setValueAtTime(180, t);
+  o.frequency.exponentialRampToValueAtTime(96, t + 0.22);
+  g.gain.setValueAtTime(0.12, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
+  o.connect(g); g.connect(ac.destination);
+  o.start(t); o.stop(t + 0.3);
+}
+function playCorrect() {
+  [60, 64, 67, 72].forEach((m, i) => setTimeout(() => playNote(m, 1.1, 0.13), i * 75));
+}
+
+/* ------------------------------------------------------------------ cizim yardimcilari */
+function rr(x, y, w, h, r) {
+  ctx.beginPath();
+  const k = Math.min(r, w / 2, h / 2);
+  ctx.moveTo(x + k, y);
+  ctx.arcTo(x + w, y, x + w, y + h, k);
+  ctx.arcTo(x + w, y + h, x, y + h, k);
+  ctx.arcTo(x, y + h, x, y, k);
+  ctx.arcTo(x, y, x + w, y, k);
+  ctx.closePath();
+}
+function text(str, x, y, size, color, weight = 600, align = "center", family = "'Segoe UI',system-ui,sans-serif") {
+  ctx.font = `${weight} ${size}px ${family}`;
+  ctx.fillStyle = color;
+  ctx.textAlign = align;
+  ctx.textBaseline = "middle";
+  ctx.fillText(str, x, y);
+}
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const easeOut = (v) => 1 - Math.pow(1 - clamp01(v), 3);
+const easeInOut = (v) => { v = clamp01(v); return v * v * (3 - 2 * v); };
+
+/* ------------------------------------------------------------------ arka plan */
+function drawBg() {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, C.bg0); g.addColorStop(0.55, C.bg1); g.addColorStop(1, C.bg0);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  const glow = (cx, cy, r, col, a) => {
+    const rg = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    rg.addColorStop(0, col.replace("rgb", "rgba").replace(")", `,${a})`));
+    rg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = rg; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+  };
+  glow(900, 260, 620, "rgb(76,201,240)", 0.16);
+  glow(140, 1500, 700, "rgb(255,201,77)", 0.13);
+
+  ctx.fillStyle = "rgba(255,255,255,0.05)";
+  for (let x = 0; x < W; x += 72)
+    for (let y = 0; y < H; y += 72) { ctx.beginPath(); ctx.arc(x, y, 1.6, 0, 7); ctx.fill(); }
+}
+
+/* ------------------------------------------------------------------ ust bar */
+function drawHeader() {
+  const a = easeOut((tNow - S.phaseT0) / 500);
+  ctx.globalAlpha = a;
+  rr(PAD, 96, 168, 54, 27);
+  ctx.fillStyle = "rgba(255,201,77,0.14)"; ctx.fill();
+  ctx.strokeStyle = "rgba(255,201,77,0.35)"; ctx.lineWidth = 2; ctx.stroke();
+  text(`DERS ${DERS.no}`, PAD + 84, 124, 30, C.accent, 700);
+
+  text(DERS.ad, PAD + 196, 124, 40, C.text, 600, "left");
+
+  // seri
+  const sx = W - PAD - 168;
+  rr(sx, 96, 168, 54, 27);
+  ctx.fillStyle = S.streak > 0 ? "rgba(110,231,183,0.14)" : "rgba(255,255,255,0.05)";
+  ctx.fill();
+  ctx.strokeStyle = S.streak > 0 ? "rgba(110,231,183,0.35)" : C.cardLine;
+  ctx.lineWidth = 2; ctx.stroke();
+  text("SERİ", sx + 46, 124, 26, S.streak > 0 ? C.good : C.muted, 700);
+  text(String(S.streak), sx + 124, 124, 34, S.streak > 0 ? C.good : C.muted, 700);
+  ctx.globalAlpha = 1;
+}
+
+/* ------------------------------------------------------------------ portre (staff) */
+const DIATONIC = { 0: 0, 1: 0, 2: 1, 3: 1, 4: 2, 5: 3, 6: 3, 7: 4, 8: 4, 9: 5, 10: 5, 11: 6 };
+function staffStep(midi) {
+  const oct = Math.floor(midi / 12) - 1;
+  return oct * 7 + DIATONIC[midi % 12];           // E4 = 4*7+2 = 30 -> alt cizgi
+}
+function staffY(midi) {
+  return STAFF.top + 4 * STAFF.line - (staffStep(midi) - 30) * (STAFF.line / 2);
+}
+
+function drawStaffCard() {
+  const a = easeOut((tNow - S.phaseT0) / 600);
+  ctx.globalAlpha = a;
+
+  rr(STAFF.x, STAFF.y, STAFF.w, STAFF.h, 48);
+  ctx.fillStyle = C.card; ctx.fill();
+  ctx.strokeStyle = C.cardLine; ctx.lineWidth = 2; ctx.stroke();
+
+  // 5 cizgi
+  for (let i = 0; i < 5; i++) {
+    const y = STAFF.top + i * STAFF.line;
+    ctx.beginPath(); ctx.moveTo(STAFF.left, y); ctx.lineTo(STAFF.right, y);
+    ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 2; ctx.stroke();
+  }
+
+  // sol anahtari
+  text("\uD834\uDD1E", 150, STAFF.top + 2 * STAFF.line + 4, 210, "rgba(255,255,255,0.55)", 400,
+       "center", "'Segoe UI Symbol','Segoe UI',serif");
+
+  // notalar
+  for (const n of S.staff) {
+    const age = (tNow - n.t0) / 1000;
+    const p = easeOut(age / 0.35);
+    const y = staffY(n.midi);
+    const cx = STAFF.right - 150;
+    ctx.globalAlpha = a * Math.min(1, age * 4 + 0.2);
+
+    const step = staffStep(n.midi);
+    ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 2;
+    if (step <= 28) for (let s = 28; s >= step; s -= 2) {
+      const ly = STAFF.top + 4 * STAFF.line - (s - 30) * (STAFF.line / 2);
+      ctx.beginPath(); ctx.moveTo(cx - 38, ly); ctx.lineTo(cx + 38, ly); ctx.stroke();
+    }
+    if (step >= 38) for (let s = 38; s <= step; s += 2) {
+      const ly = STAFF.top + 4 * STAFF.line - (s - 30) * (STAFF.line / 2);
+      ctx.beginPath(); ctx.moveTo(cx - 38, ly); ctx.lineTo(cx + 38, ly); ctx.stroke();
+    }
+    const col = nameOf(n.midi);
+    if (col.letter.includes("#")) {
+      text("\u266F", cx - 74, y - 6, 52, C.accent, 400);
+    }
+    ctx.save();
+    ctx.translate(cx, y);
+    ctx.scale(0.4 + 0.6 * p, 0.4 + 0.6 * p);
+    ctx.rotate(-0.34);
+    ctx.beginPath(); ctx.ellipse(0, 0, 26, 17, 0, 0, 7);
+    ctx.fillStyle = C.accent; ctx.fill();
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.moveTo(cx + 23, y - 4); ctx.lineTo(cx + 23, y - 118);
+    ctx.strokeStyle = C.accent; ctx.lineWidth = 7; ctx.stroke();
+  }
+  ctx.globalAlpha = a;
+}
+
+function drawNoteLabel() {
+  if (protoAktif()) return; // revize akışta isim prompt kartında gösterilir (Hz/harf yok)
+  const n = S.lastNote;
+  if (!n) return;
+  const age = (tNow - n.t0) / 1000;
+  const p = easeOut(age / 0.4);
+  const nm = nameOf(n.midi);
+  ctx.globalAlpha = p;
+  text(nm.sol, W / 2, 838 - (1 - p) * 22, 132, C.text, 700);
+  const f = Math.round(freqOf(n.midi));
+  text(`${nm.letter}${nm.oct}  ·  ${f} Hz`, W / 2, 934, 40, C.muted, 500);
+  ctx.globalAlpha = 1;
+}
+
+/* ------------------------------------------------------------------ klavye */
+function whiteKeyRect(i) {
+  return { x: KB.x + i * KB.whiteW + 3, y: KB.y, w: KB.whiteW - 6, h: KB.h };
+}
+function blackKeyRect(b) {
+  return {
+    x: KB.x + (b.after + 1) * KB.whiteW - KB.blackW / 2,
+    y: KB.y, w: KB.blackW, h: KB.blackH
+  };
+}
+function keyAt(px, py) {
+  for (const b of BLACKS) {
+    const r = blackKeyRect(b);
+    if (px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h) return b.midi;
+  }
+  for (let i = 0; i < WHITES.length; i++) {
+    const r = whiteKeyRect(i);
+    if (px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h) return WHITES[i].midi;
+  }
+  return null;
+}
+
+function drawKeyboard() {
+  const inQuiz = S.quiz.on;
+  for (let i = 0; i < WHITES.length; i++) {
+    const w = WHITES[i], r = whiteKeyRect(i);
+    const press = S.pressed.get(w.midi);
+    const dt = press != null ? (tNow - press) / 1000 : 99;
+    const lift = dt < 1.2 ? Math.max(0, 6 - dt * 10) : 0;
+
+    const g = ctx.createLinearGradient(0, r.y, 0, r.y + r.h);
+    const isOpt = inQuiz && S.quiz.options.includes(w.midi);
+    const aktifNota = !DERS.notalar || SERBEST || KAYIT || DERS.notalar.includes(w.midi);
+    if (dt < 0.5) { g.addColorStop(0, "#fff2cf"); g.addColorStop(1, "#ffd77a"); }
+    else if (isOpt) { g.addColorStop(0, "#e8f6ff"); g.addColorStop(1, "#b9e6fb"); }
+    else if (!aktifNota) { g.addColorStop(0, "#8d99a8"); g.addColorStop(1, "#697586"); }
+    else { g.addColorStop(0, "#fdfefe"); g.addColorStop(1, "#d9e3f0"); }
+    rr(r.x, r.y + lift, r.w, r.h - lift, 14);
+    ctx.fillStyle = g; ctx.fill();
+
+    if (dt < 0.6) {
+      ctx.save();
+      ctx.shadowColor = "rgba(255,201,77,0.85)"; ctx.shadowBlur = 46;
+      ctx.strokeStyle = "rgba(255,201,77,0.9)"; ctx.lineWidth = 4;
+      rr(r.x, r.y + lift, r.w, r.h - lift, 14); ctx.stroke();
+      ctx.restore();
+    }
+    if (isOpt && !S.quiz.chosen) {
+      ctx.strokeStyle = "rgba(76,201,240,0.75)"; ctx.lineWidth = 4;
+      rr(r.x + 2, r.y + 2, r.w - 4, r.h - 4, 12); ctx.stroke();
+    }
+    // revize akış: "bul/oku/kıyasla" adımında hedef tuş parlar (ipucu açıkken ya da ilk yanlıştan sonra)
+    if (protoAktif() && LIVE.aktif && LIVE.proto && ["bul", "oku", "karsilastir"].includes(LIVE.proto.tur) && protoIpucuGoster() &&
+        w.midi === LIVE.proto.midi && S.quiz.result !== "dogru") {
+      const a = 0.55 + 0.35 * Math.sin(tNow / 180);
+      ctx.globalAlpha = a;
+      ctx.strokeStyle = C.accent; ctx.lineWidth = 7;
+      rr(r.x + 4, r.y + 4, r.w - 8, r.h - 8, 14); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(r.x + r.w / 2 - 26, r.y + 16); ctx.lineTo(r.x + r.w / 2 + 26, r.y + 16); ctx.lineTo(r.x + r.w / 2, r.y + 54);
+      ctx.closePath(); ctx.fillStyle = C.accent; ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    const isRight = S.quiz.on && S.quiz.result === "dogru" && S.quiz.chosen === w.midi;
+    const isWrong = S.quiz.on && S.quiz.wrong.includes(w.midi);
+    const col = isRight ? C.good : isWrong ? C.bad : "#5d6a7d";
+    if (DERS.anahtar === "oktav") {
+      text(w.sol, r.x + r.w / 2, r.y + r.h - 176, 36, col, 700);
+      text(String(nameOf(w.midi).oct), r.x + r.w / 2, r.y + r.h - 120, 32,
+           isRight || isWrong ? col : "#8b98ab", 600);
+    } else if (DERS.anahtar === "alter") {
+      text(w.sol, r.x + r.w / 2, r.y + r.h - 80, 32, "rgba(58,72,94,0.95)", 600);
+    } else if (protoAktif() && !SERBEST) {
+      if (aktifNota) text(w.sol, r.x + r.w / 2, r.y + r.h - 62, 38, col, 700);
+    } else {
+      text(w.letter, r.x + r.w / 2, r.y + r.h - 118, 44, col, 700);
+      text(w.sol, r.x + r.w / 2, r.y + r.h - 52, 32, isRight || isWrong ? col : "#8b98ab", 500);
+    }
+  }
+
+  for (const b of BLACKS) {
+    const r = blackKeyRect(b);
+    const press = S.pressed.get(b.midi);
+    const dt = press != null ? (tNow - press) / 1000 : 99;
+    rr(r.x, r.y, r.w, r.h, 12);
+    const g = ctx.createLinearGradient(0, r.y, 0, r.y + r.h);
+    const aktifBlack = !DERS.notalar || SERBEST || KAYIT || DERS.notalar.includes(b.midi);
+    if (dt < 0.6) { g.addColorStop(0, "#ffdf9a"); g.addColorStop(1, "#c9922a"); }
+    else if (!aktifBlack) { g.addColorStop(0, "#3d4759"); g.addColorStop(1, "#252d3d"); }
+    else { g.addColorStop(0, "#1a2436"); g.addColorStop(1, "#080d17"); }
+    ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.lineWidth = 2; ctx.stroke();
+
+    // canli derste secenek siyah tus olabilir: isaretle (kayitta gorunmez)
+    if (LIVE.aktif && S.quiz.on && S.quiz.options.includes(b.midi)) {
+      ctx.strokeStyle = "rgba(76,201,240,0.85)"; ctx.lineWidth = 4;
+      rr(r.x + 2, r.y + 2, r.w - 4, r.h - 4, 10); ctx.stroke();
+    }
+
+    // revize akış: siyah hedefte ipucu parlaması + isim etiketi
+    if (protoAktif() && LIVE.aktif && LIVE.proto && ["bul", "karsilastir"].includes(LIVE.proto.tur) && protoIpucuGoster() &&
+        b.midi === LIVE.proto.midi && S.quiz.result !== "dogru") {
+      const a2 = 0.55 + 0.35 * Math.sin(tNow / 180);
+      ctx.globalAlpha = a2;
+      ctx.strokeStyle = C.accent; ctx.lineWidth = 6;
+      rr(r.x + 3, r.y + 3, r.w - 6, r.h - 6, 12); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(r.x + r.w / 2 - 22, r.y + 14); ctx.lineTo(r.x + r.w / 2 + 22, r.y + 14); ctx.lineTo(r.x + r.w / 2, r.y + 48);
+      ctx.closePath(); ctx.fillStyle = C.accent; ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    if (protoAktif() && aktifBlack && DERS.anahtar === "isim") {
+      text(b.sol, r.x + r.w / 2, r.y + 112, 25, "rgba(255,255,255,0.85)", 700);
+    }
+
+    if (DERS.anahtar === "alter") {
+      const hot = dt < 1.4;
+      text(b.sol, r.x + r.w / 2, r.y + 108, 26, hot ? C.accent : "rgba(255,255,255,0.82)", 700);
+      const bem = { 1: "Reb", 3: "Mib", 6: "Solb", 8: "Lab", 10: "Sib" }[b.midi % 12];
+      text(bem, r.x + r.w / 2, r.y + 148, 22, hot ? C.accent2 : "rgba(255,255,255,0.42)", 500);
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ parcaciklar */
+function spawn(x, y, col) {
+  S.particles.push({ t0: tNow, x, y, col, vx: 0, vy: 0, seed: S.particles.length });
+}
+function drawParticles() {
+  for (const p of S.particles) {
+    const dt = (tNow - p.t0) / 1000;
+    if (dt > 1.1) continue;
+    const e = easeOut(dt / 1.1);
+    const ang = (p.seed * 137.5) * Math.PI / 180;
+    const dist = 190 * e;
+    const x = p.x + Math.cos(ang) * dist * 0.8;
+    const y = p.y + Math.sin(ang) * dist - 70 * e;
+    const r = 9 * (1 - e) + 2;
+    ctx.globalAlpha = (1 - e) * 0.9;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7);
+    ctx.fillStyle = p.col; ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ------------------------------------------------------------------ quiz karti */
+function drawQuizCard() {
+  if (!S.quiz.on) return;
+  const age = (tNow - S.quiz.t0) / 1000;
+  const p = easeOut(age / 0.4);
+  const y = 990 + (1 - p) * 26;
+
+  ctx.globalAlpha = p;
+  rr(PAD, y, W - 2 * PAD, 120, 32);
+  ctx.fillStyle = "rgba(76,201,240,0.10)"; ctx.fill();
+  ctx.strokeStyle = "rgba(76,201,240,0.35)"; ctx.lineWidth = 2; ctx.stroke();
+
+  // hoparlor (revize "bul/oku" adımında ses yok; simge yanıltmasın diye gizli)
+  const bulMu = !!(S.quiz.prompt && (S.quiz.prompt.includes("tuşunu bul") || S.quiz.prompt.includes("oku") || S.quiz.prompt.includes("Portedeki")));
+  if (!bulMu) {
+    const sx = PAD + 62, sy = y + 60;
+    const pulse = 1 + 0.12 * Math.sin(age * 9);
+    ctx.save();
+    ctx.translate(sx, sy); ctx.scale(pulse, pulse);
+    ctx.beginPath();
+    ctx.moveTo(-16, -10); ctx.lineTo(-4, -10); ctx.lineTo(10, -24);
+    ctx.lineTo(10, 24); ctx.lineTo(-4, 10); ctx.lineTo(-16, 10);
+    ctx.closePath(); ctx.fillStyle = C.accent2; ctx.fill();
+    ctx.restore();
+    for (let i = 1; i <= 2; i++) {
+      ctx.beginPath();
+      ctx.arc(sx + 14, sy, 10 + i * 10 + 3 * Math.sin(age * 6 - i), -0.9, 0.9);
+      ctx.strokeStyle = `rgba(76,201,240,${0.55 - i * 0.16})`;
+      ctx.lineWidth = 3; ctx.stroke();
+    }
+  }
+
+  text(S.quiz.prompt || "Hangi notayı duydun?", PAD + (bulMu ? 40 : 140), y + 60, 42, C.text, 600, "left");
+
+  if (S.quiz.chosen) {
+    const ok = S.quiz.result === "dogru";
+    text(ok ? "Doğru!" : `${labelOf(S.quiz.chosen)} değil · dene`, W - PAD - 44, y + 60, 38,
+         ok ? C.good : C.bad, 700, "right");
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ------------------------------------------------------------------ ekranlar */
+function drawIntro() {
+  const age = (tNow - S.phaseT0) / 1000;
+  // BAS modunda: first show note animation, then quiz
+  if (BAS && age < 3) {
+    // Note animation phase: cycle through lesson notes with names
+    animateNoteIntro(age);
+    return;
+  }
+  const a = easeOut(age / 0.7);
+  ctx.globalAlpha = a;
+
+  const cy = 720 - (1 - a) * 30;
+  ctx.save();
+  ctx.translate(W / 2, cy);
+  const grd = ctx.createLinearGradient(-110, 0, 110, 0);
+  grd.addColorStop(0, C.accent); grd.addColorStop(1, C.accent2);
+  ctx.beginPath(); ctx.arc(0, 0, 132, 0, 7); ctx.fillStyle = grd; ctx.fill();
+  ctx.beginPath(); ctx.ellipse(0, 26, 44, 32, -0.34, 0, 7); ctx.fillStyle = "#0b1220"; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(40, 20); ctx.lineTo(40, -76); ctx.strokeStyle = "#0b1220"; ctx.lineWidth = 9; ctx.stroke();
+  ctx.restore();
+
+  text("NOTAVAKYA", W / 2, cy + 240, 104, C.text, 800);
+  text(DERS.alt, W / 2, cy + 336, 42, C.muted, 500);
+
+  const p2 = easeOut((age - 0.6) / 0.6);
+  ctx.globalAlpha = a * p2;
+  rr(W / 2 - 240, cy + 430, 480, 84, 42);
+  ctx.fillStyle = "rgba(255,201,77,0.14)"; ctx.fill();
+  ctx.strokeStyle = "rgba(255,201,77,0.4)"; ctx.lineWidth = 2; ctx.stroke();
+  text(`Ders ${DERS.no} · ${DERS.ad}`, W / 2, cy + 472, 33, C.accent, 600);
+  ctx.globalAlpha = 1;
+}
+
+function animateNoteIntro(age) {
+  // 3 saniyelik animation: lesson notes'ını sırayla parlat
+  const noteDur = 1; // each note displayed for 1 second
+  const idx = Math.floor(age / noteDur); // which note index
+  const notes = getLessonNotes(); // notes for current lesson
+  const t = age % noteDur; // progress within current note
+
+  // Highlight the current note on keyboard and show its name
+  ctx.fillStyle = "#0b1220";
+  ctx.globalAlpha = 0.3;
+  // Clear previous
+  ctx.fillRect(0, 0, W, H);
+
+  // Draw keyboard area background
+  ctx.fillStyle = "rgba(10,15,20,0.8)"; ctx.fillRect(PAD, KB.y, KB.w, KB.h);
+
+  // Highlight notes up to current index
+  for (let i = 0; i <= idx && i < notes.length; i++) {
+    const n = notes[i];
+    const whiteW = KB.w / WHITES.length;
+    const white = WHITES.find(w => w.midi === n.midi);
+    if (white) {
+      const r = whiteKeyRect(WHITES.indexOf(white));
+      // Brighten the note
+      ctx.fillStyle = i === idx ? C.accent : C.accent2;
+      ctx.globalAlpha = 0.7 + (i === idx ? 0.3 * t : 0);
+      rr(r.x, r.y, r.w, r.h, 14);
+      ctx.fillStyle = "#fff";
+      ctx.globalAlpha = 1;
+      // Note name
+      text(n.sol, r.x + r.w / 2, r.y + 20, 28, C.text, 700);
+      // "Do" / "Re" etc text
+      text(getNoteName(n.midi), r.x + r.w / 2, r.y + r.h - 20, 24, C.accent2, 600);
+    }
+  }
+
+  // Also show "Hangi notayı duydun?" below after first note
+  if (idx >= 0) {
+    ctx.fillStyle = C.text;
+    ctx.globalAlpha = 0.9;
+    text("Hangi notayı duydun?", W / 2, 632, 86, C.text, 700);
+  }
+
+  // After all notes, transition to quiz
+  if (idx >= notes.length - 1 && age > noteDur * notes.length) {
+    // Reset phase and start quiz after small delay
+    S.phaseT0 = tNow + 500; // 500ms delay before quiz
+    S.phase = "meydan";
+    startQuiz(tNow + 500, notes[0].midi, getQuizOptions(notes[0].midi));
+  }
+}
+
+function getLessonNotes() {
+  // Return white keys within the current lesson's range
+  return WHITES.filter(w => w.midi >= DERS.aralik[0] && w.midi <= DERS.aralik[1]);
+}
+
+function getNoteName(midi) {
+  const sol = ["Do", "Do#", "Re", "Re#", "Mi", "Fa", "Fa#", "Sol", "Sol#", "La", "La#", "Si"];
+  return sol[midi % 12];
+}
+
+function getQuizOptions(targetMidi) {
+  // For BAS: return 2 options from the lesson's white keys
+  const w = WHITES.filter(w => w.midi >= DERS.aralik[0] && w.midi <= DERS.aralik[1] && w.midi !== targetMidi);
+  return [targetMidi, w.length >= 1 ? w[0].midi : targetMidi];
+}
+
+function drawScoreCard() {
+  const age = (tNow - S.phaseT0) / 1000;
+  const p = easeOut(age / 0.5);
+  // ders arayuzunu karart: skor karti ustune binsin
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = `rgba(5,7,12,${0.88 * p})`;
+  ctx.fillRect(0, 0, W, H);
+
+  const cy = 930;
+  ctx.globalAlpha = p;
+
+  // kart
+  rr(W / 2 - 400, cy - 330, 800, 690, 48);
+  ctx.fillStyle = "rgba(255,255,255,0.045)"; ctx.fill();
+  ctx.strokeStyle = "rgba(110,231,183,0.22)"; ctx.lineWidth = 2; ctx.stroke();
+
+  text(`DERS ${DERS.no} TAMAM`, W / 2, cy - 246, 30, C.dim, 700);
+
+  const n = Math.round(S.streak * easeOut(age / 0.7));
+  text(String(n), W / 2, cy - 74, 250, C.good, 700);
+  text("doğru cevap", W / 2, cy + 78, 42, C.muted, 500);
+
+  ctx.beginPath();
+  ctx.moveTo(W / 2 - 300, cy + 150); ctx.lineTo(W / 2 + 300, cy + 150);
+  ctx.strokeStyle = "rgba(255,255,255,0.10)"; ctx.lineWidth = 2; ctx.stroke();
+
+  const prog = clamp01(S.correct / Math.max(1, S.asked));
+  const bw = 560, bx = W / 2 - bw / 2, by = cy + 216;
+  rr(bx, by, bw, 24, 12); ctx.fillStyle = "rgba(255,255,255,0.10)"; ctx.fill();
+  rr(bx, by, bw * prog, 24, 12); ctx.fillStyle = C.good; ctx.fill();
+  text("Ders ilerlemesi", W / 2, by + 78, 30, C.dim, 500);
+  ctx.globalAlpha = 1;
+}
+
+function drawOutro() {
+  const age = (tNow - S.phaseT0) / 1000;
+  const a = easeOut(age / 0.6);
+  const p = easeOut((age - 0.5) / 0.6);
+  ctx.globalAlpha = a;
+
+  ctx.save();
+  ctx.translate(W / 2, 660 - (1 - a) * 24);
+  const grd = ctx.createLinearGradient(-110, 0, 110, 0);
+  grd.addColorStop(0, C.accent); grd.addColorStop(1, C.accent2);
+  ctx.beginPath(); ctx.arc(0, 0, 116, 0, 7); ctx.fillStyle = grd; ctx.fill();
+  ctx.beginPath(); ctx.ellipse(0, 23, 39, 28, -0.34, 0, 7); ctx.fillStyle = "#0b1220"; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(35, 17); ctx.lineTo(35, -68); ctx.strokeStyle = "#0b1220"; ctx.lineWidth = 8; ctx.stroke();
+  ctx.restore();
+
+  text("NOTAVAKYA", W / 2, 838, 88, C.text, 800);
+  text(DERS.alt, W / 2, 908, 34, C.dim, 500);
+
+  ctx.globalAlpha = a * p;
+
+  // ders sonucu karti
+  rr(W / 2 - 340, 1000, 680, 152, 36);
+  ctx.fillStyle = "rgba(110,231,183,0.09)"; ctx.fill();
+  ctx.strokeStyle = "rgba(110,231,183,0.30)"; ctx.lineWidth = 2; ctx.stroke();
+  text(`DERS ${DERS.no} SONUCU`, W / 2, 1042, 24, C.dim, 700);
+  text(`${S.streak} / ${S.asked} doğru`, W / 2, 1106, 56, C.good, 700);
+
+  // sonraki ders
+  text("SIRADAKİ", W / 2, 1218, 24, C.dim, 700);
+  rr(W / 2 - 330, 1250, 660, 110, 55);
+  ctx.fillStyle = "rgba(76,201,240,0.13)"; ctx.fill();
+  ctx.strokeStyle = "rgba(76,201,240,0.40)"; ctx.lineWidth = 2; ctx.stroke();
+  text(`Ders ${DERS.no + 1} · ${DERS.sonraki}`, W / 2, 1305, 40, C.accent2, 600);
+  ctx.globalAlpha = 1;
+}
+
+/* ------------------------------------------------------------------ meydan okuma */
+function drawMeydan() {
+  const age = (tNow - S.phaseT0) / 1000;
+  const a = easeOut(age / 0.45);
+
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = `rgba(5,7,12,${0.92 * a})`;
+  ctx.fillRect(0, 0, W, H);
+  ctx.globalAlpha = a;
+
+  text("SIRA SENDE", W / 2, 545, 30, C.accent, 700);
+  // BAS modunda daha basit soru
+  const soruMetni = BAS ? "Hangi notayı duydun?" : "Bu hangi nota?";
+  text(soruMetni, W / 2, 632, 86, C.text, 700);
+
+  // hoparlor
+  const cy = 830;
+  const pulse = 1 + 0.055 * Math.sin(age * 7);
+  ctx.save();
+  ctx.translate(W / 2, cy);
+  ctx.scale(pulse, pulse);
+  const rg = ctx.createLinearGradient(-92, 0, 92, 0);
+  rg.addColorStop(0, C.accent); rg.addColorStop(1, C.accent2);
+  ctx.beginPath(); ctx.arc(0, 0, 92, 0, 7); ctx.fillStyle = rg; ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(-30, -18); ctx.lineTo(-8, -18); ctx.lineTo(16, -44);
+  ctx.lineTo(16, 44); ctx.lineTo(-8, 18); ctx.lineTo(-30, 18);
+  ctx.closePath(); ctx.fillStyle = "#0b1220"; ctx.fill();
+  ctx.restore();
+  for (let i = 1; i <= 2; i++) {
+    ctx.beginPath();
+    ctx.arc(W / 2 + 34, cy, 26 + i * 22 + 4 * Math.sin(age * 6 - i * 1.2), -0.85, 0.85);
+    ctx.strokeStyle = `rgba(76,201,240,${0.30 - i * 0.08})`;
+    ctx.lineWidth = 8; ctx.stroke();
+  }
+
+  // secenekler - BAS modunda sadece 2 seçenek
+  let opts = S.meydan.options;
+  if (BAS && !opts.length) {
+    // Basit: ders aralığındaki beyaz tuşlardan 2'şey seç
+    const w = WHITES.filter((w) => w.midi >= DERS.aralik[0] && w.midi <= DERS.aralik[1]);
+    opts = w.length >= 2 ? [w[0].midi, w[1].midi] : [DERS.aralik[0], DERS.aralik[1]];
+  }
+  if (!opts.length) opts = [60, 64, 67, 71];
+  const n = Math.min(opts.length, 2), gap = 20; // BAS modunda max 2
+  const cw = (W - 2 * PAD - gap * (n - 1)) / n;
+  for (let i = 0; i < n; i++) {
+    const x = PAD + i * (cw + gap), y = 1010;
+    const pa = easeOut((age - 0.25 - i * 0.09) / 0.4);
+    ctx.globalAlpha = a * pa;
+    rr(x, y + (1 - pa) * 22, cw, 118, 26);
+    ctx.fillStyle = "rgba(255,255,255,0.06)"; ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.15)"; ctx.lineWidth = 2; ctx.stroke();
+    text(labelOf(opts[i]), x + cw / 2, y + 59 + (1 - pa) * 22, 42, C.text, 700);
+  }
+  ctx.globalAlpha = a;
+
+  text("Sence hangisi?", W / 2, 1214, 40, C.accent2, 600);
+  text("Uygulamada kendin dene: notavakya.pages.dev", W / 2, 1274, 30, C.dim, 500);
+
+  // geri sayim
+  const left = Math.max(0, 1 - age / 5.4);
+  const bw = 620, bx = W / 2 - bw / 2, by = 1348;
+  rr(bx, by, bw, 12, 6); ctx.fillStyle = "rgba(255,255,255,0.10)"; ctx.fill();
+  rr(bx, by, bw * left, 12, 6); ctx.fillStyle = C.accent; ctx.fill();
+  ctx.globalAlpha = 1;
+}
+
+/* ------------------------------------------------------------------ porte dersi (Bölüm 2) */
+function staffNotaCiz(cx, midi, col, olcek = 1) {
+  const y = staffY(midi), step = staffStep(midi);
+  // defter (ledger) çizgileri: personelin altı/üstü
+  ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 3;
+  if (step <= 28) for (let s = 28; s >= step; s -= 2) {
+    const ly = STAFF.top + 4 * STAFF.line - (s - 30) * (STAFF.line / 2);
+    ctx.beginPath(); ctx.moveTo(cx - 38 * olcek, ly); ctx.lineTo(cx + 38 * olcek, ly); ctx.stroke();
+  }
+  if (step >= 38) for (let s = 38; s <= step; s += 2) {
+    const ly = STAFF.top + 4 * STAFF.line - (s - 30) * (STAFF.line / 2);
+    ctx.beginPath(); ctx.moveTo(cx - 38 * olcek, ly); ctx.lineTo(cx + 38 * olcek, ly); ctx.stroke();
+  }
+  // nota kafasi: boyu bir porte araligina yakin olmali (38px), yoksa nota yanlis okunur
+  ctx.save();
+  ctx.translate(cx, y); ctx.rotate(-0.32); ctx.scale(olcek, olcek);
+  ctx.beginPath(); ctx.ellipse(0, 0, 26, 17, 0, 0, 7);
+  ctx.fillStyle = col; ctx.fill();
+  ctx.restore();
+  ctx.beginPath();
+  ctx.moveTo(cx + 23 * olcek, y - 4);
+  ctx.lineTo(cx + 23 * olcek, y - 108 * olcek);
+  ctx.strokeStyle = col; ctx.lineWidth = 5 * olcek; ctx.stroke();
+}
+function drawStaffLesson() {
+  rr(STAFF.x, STAFF.y, STAFF.w, STAFF.h, 48);
+  ctx.fillStyle = C.card; ctx.fill();
+  ctx.strokeStyle = C.cardLine; ctx.lineWidth = 2; ctx.stroke();
+  for (let i = 0; i < 5; i++) {
+    const y = STAFF.top + i * STAFF.line;
+    ctx.beginPath(); ctx.moveTo(STAFF.left, y); ctx.lineTo(STAFF.right, y);
+    ctx.strokeStyle = "rgba(255,255,255,0.28)"; ctx.lineWidth = 2; ctx.stroke();
+  }
+  text("\uD834\uDD1E", 150, STAFF.top + 2 * STAFF.line + 4, 210, "rgba(255,255,255,0.6)", 400,
+       "center", "'Segoe UI Symbol','Segoe UI',serif");
+
+  const proto = LIVE.proto, adim = proto && proto.adim;
+  const cxMid = (STAFF.left + STAFF.right) / 2;
+  if (!adim) {
+    text(DERS.ad, cxMid, 430, 58, C.text, 700);
+    text(DERS.alt, cxMid, 516, 38, C.muted, 500);
+  } else if (adim.tur === "oku" && proto.midi != null) {
+    const pulse = 1 + 0.03 * Math.sin(tNow / 300);
+    staffNotaCiz(cxMid, proto.midi, C.accent, 1.18 * pulse);
+  } else if (adim.tur === "yanki" && proto.dizi) {
+    const n = proto.dizi.length, gap = n > 3 ? 140 : 170, x0 = cxMid - (n - 1) * gap / 2;
+    proto.dizi.forEach((m, i) => {
+      const col = i < proto.index ? C.good : i === proto.index ? C.accent : "rgba(255,255,255,0.9)";
+      staffNotaCiz(x0 + i * gap, m, col, 1.05);
+    });
+  }
+
+  // alt yönlendirme şeridi
+  rr(STAFF.x, 714, STAFF.w, 252, 40);
+  ctx.fillStyle = C.card; ctx.fill();
+  ctx.strokeStyle = C.cardLine; ctx.lineWidth = 2; ctx.stroke();
+  if (!adim) {
+    text("DERS " + DERS.no, W / 2, 820, 34, C.accent, 700);
+    text(DERS.alt, W / 2, 880, 40, C.muted, 500);
+    return;
+  }
+  const asama = adim.tur === "yanki" ? "Oku ve çal" : adim.tur === "duy" ? "Kulağınla bul" : "Porteden oku";
+  text(asama.toUpperCase(), W / 2, 756, 28, C.accent, 700);
+  text(adim.baslik, W / 2, 806, 48, C.text, 700);
+  let alt = adim.alt, altCol = C.muted;
+  if (adim.tur === "yanki") {
+    if (proto.feedback === "yanlis") { alt = "O değildi, baştan dene"; altCol = C.bad; }
+    else if (proto.feedback === "dogru") { alt = "Bravo! Porteden çaldın"; altCol = C.good; }
+  } else if (S.quiz.result === "dogru") { alt = "Aferin!"; altCol = C.good; }
+  else if (S.quiz.chosen) { alt = "O değil, bir daha bak"; altCol = C.bad; }
+  text(alt, W / 2, 856, 36, altCol, 600);
+
+  if (adim.tur === "yanki") {
+    rr(STAFF_REPLAY_KUTU.x, STAFF_REPLAY_KUTU.y, STAFF_REPLAY_KUTU.w, STAFF_REPLAY_KUTU.h, 28);
+    ctx.fillStyle = "rgba(255,201,77,0.14)"; ctx.fill();
+    ctx.strokeStyle = "rgba(255,201,77,0.5)"; ctx.lineWidth = 2; ctx.stroke();
+    text("Tekrar dinle", W / 2, STAFF_REPLAY_KUTU.y + 38, 34, C.accent, 700);
+  }
+}
+
+/* ------------------------------------------------------------------ prototip promptu (revize akış) */
+function protoIpucuGoster() {
+  const a = LIVE.proto && LIVE.proto.adim;
+  return !!(a && (a.ipucu || LIVE.denendi));
+}
+function isimOf(midi, adim) {
+  if (adim && adim.etiket && adim.etiket[midi]) return adim.etiket[midi];
+  if (adim && adim.gorunurIsim && adim.midi === midi) return adim.gorunurIsim;
+  return nameOf(midi).sol;
+}
+function drawProtoPrompt() {
+  rr(STAFF.x, STAFF.y, STAFF.w, STAFF.h, 48);
+  ctx.fillStyle = C.card; ctx.fill();
+  ctx.strokeStyle = C.cardLine; ctx.lineWidth = 2; ctx.stroke();
+
+  const proto = LIVE.proto, adim = proto && proto.adim;
+  if (!adim) {
+    text("DERS " + DERS.no, W / 2, 312, 30, C.accent, 700);
+    text(DERS.ad, W / 2, 392, 60, C.text, 700);
+    text("♪", W / 2, 530, 120, C.accent, 700);
+    text(DERS.alt, W / 2, 610, 38, C.muted, 500);
+    return;
+  }
+
+  const asama = adim.tur === "yanki" ? "Çalma zamanı"
+    : adim.tur === "akor" ? "Birlikte çal"
+    : adim.tur === "vur" ? "Vuruşu yakala"
+    : adim.tur === "ritimyanki" ? "Ritmi tekrarla"
+    : adim.tur === "karsilastir" ? "Kulağınla kıyasla"
+    : adim.tur === "duy" ? "Kulağınla bul"
+    : adim.ipucu ? "Önce birlikte" : "Şimdi tek başına";
+  text(asama.toUpperCase(), W / 2, 312, 30, C.accent, 700);
+  text(adim.baslik, W / 2, 392, 62, C.text, 700);
+
+  if (adim.tur === "vur" || adim.tur === "ritimyanki") {
+    const cx = W / 2, cy = 448;
+    if (adim.tur === "vur" && proto.vurT0 != null && tNow >= proto.vurT0) {
+      const faz = ((tNow - proto.vurT0) % proto.beatMs) / proto.beatMs;
+      const idx = Math.floor((tNow - proto.vurT0) / proto.beatMs);
+      const vurgu = !adim.olcu || idx % adim.olcu === 0;
+      ctx.beginPath(); ctx.arc(cx, cy, 90 - 40 * faz, 0, 7);
+      ctx.strokeStyle = vurgu ? C.accent : C.accent2; ctx.lineWidth = 7; ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, vurgu ? 30 : 24, 0, 7);
+      ctx.fillStyle = vurgu ? C.accent : C.accent2; ctx.fill();
+      text("DOKUN", cx, cy + 78, 26, C.dim, 700);
+    } else {
+      const demoYaniyor = adim.tur === "ritimyanki" && proto.demoIndex >= 0;
+      const hazir = adim.tur === "ritimyanki" && !proto.demoAktif;
+      ctx.beginPath(); ctx.arc(cx, cy, demoYaniyor ? 66 : 58, 0, 7);
+      ctx.fillStyle = demoYaniyor ? C.accent : (hazir ? "rgba(76,201,240,0.18)" : "rgba(255,255,255,0.07)");
+      ctx.fill();
+      ctx.lineWidth = 4; ctx.strokeStyle = demoYaniyor ? C.accent : (hazir ? C.accent2 : "rgba(255,255,255,0.35)"); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, 22, 0, 7);
+      ctx.fillStyle = demoYaniyor ? "#0b1220" : (hazir ? C.accent2 : C.muted); ctx.fill();
+      text(demoYaniyor ? "DİNLE" : (hazir ? "DOKUN" : "HAZIR"), cx, cy + 78, 26, demoYaniyor ? C.accent : (hazir ? C.accent2 : C.dim), 700);
+    }
+    // ritim cizgileri (kisa/uzun) + nokta sayaci
+    const adetN = adim.tur === "vur" ? (adim.adet || 8) : proto.desen.length;
+    const tamamSayi = adim.tur === "vur" ? (proto.sonuclar ? proto.sonuclar.length : 0) : (proto.taps ? proto.taps.length : 0);
+    const gap = adetN <= 8 ? 46 : 34, dx0 = cx - (adetN - 1) * gap / 2;
+    if (adim.tur === "ritimyanki") {
+      const y0 = 510;
+      ctx.strokeStyle = "rgba(255,255,255,0.18)"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(dx0 - 18, y0 + 22); ctx.lineTo(dx0 + (adetN - 1) * gap + 18, y0 + 22); ctx.stroke();
+      for (let i = 0; i < adetN; i++) {
+        const isDone = i < tamamSayi;
+        const demoCur = proto.demoIndex === i;
+        const bx = dx0 + i * gap, bek = proto.desen[i] ?? 0, sonraki = proto.desen[i + 1];
+        const uzun = sonraki != null ? (sonraki - bek) >= 0.95 : 1;
+        const h = uzun ? 36 : 20;
+        const col = demoCur ? C.accent : isDone ? C.good : "rgba(255,255,255,0.35)";
+        ctx.strokeStyle = col; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(bx, y0 + 22); ctx.lineTo(bx, y0 + 22 - h); ctx.stroke();
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(bx, y0 + 22, 5, 0, 7); ctx.fill();
+      }
+      text("çizgiler uzun = bekle, kısa = hızlı dokun", W / 2, 566, 24, C.dim, 500);
+    } else {
+      for (let i = 0; i < adetN; i++) {
+        const isDone = i < tamamSayi;
+        ctx.beginPath(); ctx.arc(dx0 + i * gap, 540, 11, 0, 7);
+        ctx.fillStyle = isDone ? (proto.sonuclar && proto.sonuclar[i] === false ? C.bad : C.good) : "rgba(255,255,255,0.18)";
+        ctx.fill();
+      }
+    }
+  } else if (adim.tur === "bul") {
+    text(isimOf(adim.midi, adim), W / 2, 512, 110, C.accent, 700);
+  } else if (adim.tur === "karsilastir") {
+    [1, 2].forEach((k, i) => {
+      const cx = W / 2 + (i === 0 ? -110 : 110), cy = 498;
+      ctx.beginPath(); ctx.arc(cx, cy, 52, 0, 7);
+      ctx.fillStyle = "rgba(76,201,240,0.16)"; ctx.fill();
+      ctx.strokeStyle = "rgba(76,201,240,0.55)"; ctx.lineWidth = 3; ctx.stroke();
+      text("♪", cx, cy - 8, 44, C.accent2, 700);
+      text(String(k), cx, cy + 34, 30, C.muted, 700);
+    });
+  } else if (adim.tur === "duy") {
+    const pulse = 1 + 0.05 * Math.sin(tNow / 220);
+    ctx.save(); ctx.translate(W / 2, 495); ctx.scale(pulse, pulse);
+    ctx.beginPath(); ctx.arc(0, 0, 58, 0, 7); ctx.fillStyle = C.accent2; ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-20, -12); ctx.lineTo(-4, -12); ctx.lineTo(16, -30); ctx.lineTo(16, 30); ctx.lineTo(-4, 12); ctx.lineTo(-20, 12);
+    ctx.closePath(); ctx.fillStyle = "#0b1220"; ctx.fill();
+    ctx.restore();
+  } else if ((adim.tur === "yanki" || adim.tur === "akor") && proto.dizi) {
+    const n = proto.dizi.length;
+    const satir = n > 8 ? 2 : 1;
+    const per = Math.ceil(n / satir);
+    const gap = per <= 3 ? 150 : Math.min(118, 880 / Math.max(1, per - 1));
+    const r = n > 8 ? 36 : 46;
+    // sadece ilk nota acik; gerisi dogru/yanlis geri bildirimine kadar bos
+    const acikSayi = adim.tur === "akor" ? n : (proto.feedback ? n : 1);
+    proto.dizi.forEach((m, i) => {
+      const row = Math.floor(i / per), col = i % per;
+      const rowN = Math.min(per, n - row * per);
+      const cx = W / 2 - (rowN - 1) * gap / 2 + col * gap;
+      const cy = satir === 2 ? 448 + row * 104 : 498;
+      const done = adim.tur === "akor" ? (proto.bulunan || []).includes(m) : i < proto.index;
+      const cur = adim.tur === "yanki" && i === proto.index;
+      const acik = adim.tur === "akor" || i < acikSayi;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7);
+      ctx.fillStyle = done ? C.good : (acik ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.02)"); ctx.fill();
+      ctx.lineWidth = cur ? 6 : 3;
+      ctx.strokeStyle = cur ? C.accent : (done ? C.good : (acik ? "rgba(255,255,255,0.25)" : "rgba(255,255,255,0.07)")); ctx.stroke();
+      if (acik) text(isimOf(m, adim), cx, cy + (n > 8 ? 10 : 13), n > 8 ? 29 : 36, done ? "#0b1220" : C.text, 700);
+      else { ctx.fillStyle = "rgba(255,255,255,0.18)"; ctx.beginPath(); ctx.arc(cx, cy + 2, 5, 0, 7); ctx.fill(); }
+    });
+  }
+
+  let alt = adim.alt, altCol = C.muted;
+  if (adim.tur === "yanki" || adim.tur === "akor") {
+    if (proto.feedback === "yanlis") { alt = adim.tur === "akor" ? "O tuş bu akorda yok" : "O değildi, baştan dene"; altCol = C.bad; }
+    else if (proto.feedback === "dogru") { alt = adim.tur === "akor" ? "Bravo! Akoru buldun" : "Bravo! Melodiyi çaldın"; altCol = C.good; }
+    else if (adim.tur === "yanki") { alt = "İlk nota açık, gerisini kulaktan hatırla"; altCol = C.accent2; }
+  } else if (adim.tur === "vur" || adim.tur === "ritimyanki") {
+    if (proto.feedback === "dogru") { alt = "Süper ritim!"; altCol = C.good; }
+    else if (proto.feedback === "yanlis") { alt = "Yaklaştın — dinle, sonra aynı aralıklarla dokun"; altCol = C.bad; }
+    else if (proto.feedback === "kacirdi") { alt = "Kaçtı, halkanın kapanışına dokun"; altCol = C.bad; }
+    else if (adim.tur === "ritimyanki" && proto.demoAktif) { alt = "Önce dinle: sesler arasında bekle, sonra dokun"; altCol = C.muted; }
+    else if (adim.tur === "ritimyanki") { alt = "Şimdi sen: aynı aralıklarla dokun (uzun çizgi = bekle)"; altCol = C.accent2; }
+  } else if (S.quiz.result === "dogru") { alt = "Aferin!"; altCol = C.good; }
+  else if (S.quiz.chosen) { alt = "O değil, bir daha bak"; altCol = C.bad; }
+  text(alt, W / 2, 592, 36, altCol, 600);
+
+  if (["duy", "yanki", "karsilastir", "akor", "ritimyanki"].includes(adim.tur)) {
+    rr(REPLAY_KUTU.x, REPLAY_KUTU.y, REPLAY_KUTU.w, REPLAY_KUTU.h, 28);
+    ctx.fillStyle = "rgba(255,201,77,0.14)"; ctx.fill();
+    ctx.strokeStyle = "rgba(255,201,77,0.5)"; ctx.lineWidth = 2; ctx.stroke();
+    text("Tekrar dinle", W / 2, REPLAY_KUTU.y + 38, 34, C.accent, 700);
+  }
+}
+
+/* ------------------------------------------------------------------ ana cizim */
+function draw() {
+  drawBg();
+
+  if (S.phase === "intro") {
+    drawIntro();
+    return;
+  }
+  if (S.phase === "outro") {
+    drawOutro();
+    return;
+  }
+  if (S.phase === "meydan") {
+    drawMeydan();
+    return;
+  }
+
+  drawHeader();
+  if (protoAktif() && DERS.staff) drawStaffLesson();
+  else if (protoAktif()) drawProtoPrompt();
+  else { drawStaffCard(); drawNoteLabel(); }
+  drawQuizCard();
+  drawKeyboard();
+  drawParticles();
+
+  if (S.phase === "skor") drawScoreCard();
+}
+
+/* ------------------------------------------------------------------ olaylar */
+function press(midi, t) {
+  if (!ALL[midi] && !LIVE.serbest) return;
+  bpKayit(midi, t);
+  S.pressed.set(midi, t);
+  S.staff.push({ midi, t0: t });
+  if (S.staff.length > 2) S.staff.shift();
+  S.lastNote = { midi, t0: t };
+  const idx = WHITES.findIndex(w => w.midi === midi);
+  const cx = idx >= 0 ? whiteKeyRect(idx).x + KB.whiteW / 2 : W / 2;
+  spawn(cx, KB.y + 40, C.accent);
+}
+function release(midi) { S.pressed.delete(midi); bpBirakGorsel(midi); }
+
+function startQuiz(t, target, options) {
+  S.quiz = { on: true, target, options, chosen: null, result: null, wrong: [], t0: t };
+  S.asked++;
+}
+function answer(midi, t) {
+  if (!S.quiz.on) return;
+  if (S.quiz.result === "dogru") return;        // cozuldu, kilitli
+  if (S.quiz.wrong.includes(midi)) return;      // ayni yanlisi iki kez sayma
+  const ok = midi === S.quiz.target;
+  S.quiz.chosen = midi;
+  S.quiz.result = ok ? "dogru" : "yanlis";
+  if (ok) { S.streak++; S.correct++; }
+  else S.quiz.wrong.push(midi);
+  const idx = WHITES.findIndex(w => w.midi === midi);
+  const cx = idx >= 0 ? whiteKeyRect(idx).x + KB.whiteW / 2 : W / 2;
+  spawn(cx, KB.y + 40, ok ? C.good : C.bad);
+}
+
+function applyEvent(e) {
+  const t = e.t;
+  switch (e.a) {
+    case "phase":
+      S.phase = e.v; S.phaseT0 = t;
+      if (e.v === "serbest") { S.quiz.on = false; S.lastNote = null; S.staff = []; }
+      if (e.v === "skor" || e.v === "outro") { S.quiz.on = false; }
+      if (e.v === "meydan") { S.meydan = { on: true, midi: null, options: [], t0: t }; }
+      break;
+    case "press": press(e.midi, t); break;
+    case "release": release(e.midi); break;
+    case "quiz": startQuiz(t, e.midi, e.secenekler); break;
+    case "meydan":
+      S.phase = "meydan"; S.phaseT0 = t; S.quiz.on = false;
+      S.meydan = { on: true, midi: e.midi ?? null, options: e.secenekler || [], t0: t };
+      break;
+    case "answer": answer(e.midi, t); break;
+    case "streak": S.streak = e.v; break;
+    case "reset": S = freshState(); S.phase = "intro"; S.phaseT0 = t; break;
+  }
+}
+
+/* ------------------------------------------------------------------ demo motoru */
+function replay(untilMs) {
+  S = freshState();
+  if (!TL) return;
+  for (const e of TL.olaylar) {
+    if (e.t * 1000 > untilMs) break;
+    applyEvent(e);
+  }
+}
+window.__seek = (ms) => {
+  tNow = ms;
+  replay(ms);
+  draw();
+  return true;
+};
+window.__ready = false;
+window.__hair = () => ({
+  phase: S.phase, ders: DERS.no, streak: S.streak, asked: S.asked,
+  staff: S.staff.length, quiz: S.quiz.on, meydan: S.meydan.on
+});
+window.__canli = () => ({
+  aktif: LIVE.aktif, serbest: LIVE.serbest, gorev: LIVE.gorev, puan: LIVE.puan,
+  target: S.quiz.target, options: S.quiz.options, result: S.quiz.result,
+  wrong: S.quiz.wrong, phase: S.phase, tNow,
+  protoTur: LIVE.proto ? LIVE.proto.tur : null, protoIndex: LIVE.proto ? LIVE.proto.index : null,
+  protoMidi: LIVE.proto ? LIVE.proto.midi : null, protoDizi: LIVE.proto ? LIVE.proto.dizi : null,
+  protoDesen: LIVE.proto ? LIVE.proto.desen : null, protoBeatMs: LIVE.proto ? LIVE.proto.beatMs : null,
+  protoVurT0: LIVE.proto ? LIVE.proto.vurT0 : null, protoDemoAktif: LIVE.proto ? !!LIVE.proto.demoAktif : null,
+  protoTaps: LIVE.proto ? LIVE.proto.taps.length : null, protoSonuclar: LIVE.proto ? LIVE.proto.sonuclar.length : null,
+  protoBulunan: LIVE.proto ? LIVE.proto.bulunan.length : null, protoAdet: LIVE.proto && LIVE.proto.adim ? (LIVE.proto.adim.adet || null) : null,
+  pianoHazir: pianoBaslatildi ? PIANO_ORNEKLER.filter((o) => pianoBuffers.has(o.midi)).length : 0,
+  pianoHata: pianoHata.size
+});
+window.__keyRect = (midi) => {
+  const i = WHITES.findIndex((w) => w.midi === midi);
+  if (i >= 0) return whiteKeyRect(i);
+  const b = BLACKS.find((x) => x.midi === midi);
+  return b ? blackKeyRect(b) : null;
+};
+
+/* ================================================================== site */
+const $ = (id) => document.getElementById(id);
+/* ---- coklu profil: her ogrencinin ilerlemesi kendi anahtarinda ---- */
+const KULL_KEY = "nota.kullanicilar.v1";
+const PIN_KEY = "nota.yoneticiPin.v1";
+const OGRETMEN_KEY = "nota.ogretmenCihazi.v1";
+const ESKI_KEY = "nota.progress.v1";
+const AT_KEY = "nota.atolye.v1";
+const progKey = (id) => "nota.progress." + id;
+const gorevKey = (id) => "nota.gorevler." + id;
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function lsOku(key, fall) { try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fall; } catch (e) { return fall; } }
+function lsYaz(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+function progNorm(p) {
+  const r = Object.assign({ biten: {}, enSon: 0, tamam: {}, gecmis: {} }, p || {});
+  if (!r.biten || typeof r.biten !== "object") r.biten = {};
+  if (!r.tamam || typeof r.tamam !== "object") r.tamam = {};
+  if (!r.gecmis || typeof r.gecmis !== "object") r.gecmis = {};
+  for (const no in r.biten) if (+r.biten[no] >= 4) r.tamam[no] = true; // eski ilerleme göçü
+  return r;
+}
+let KUL = null;            // { liste:[{id,ad,soyad,olusturma,sonAktif}], aktifId }
+let DEPO_KEY = ESKI_KEY;   // aktif profilin ilerleme anahtari (kayit modunda eski anahtar)
+if (!KAYIT) {
+  KUL = lsOku(KULL_KEY, null);
+  if (!KUL || !Array.isArray(KUL.liste) || !KUL.liste.length) {
+    const id = "k" + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+    KUL = { liste: [{ id, ad: "Misafir", soyad: "", olusturma: Date.now(), sonAktif: Date.now() }], aktifId: id };
+    lsYaz(progKey(id), progNorm(lsOku(ESKI_KEY, {}))); // eski tek ilerleme Misafir profiline taşınır
+    lsYaz(KULL_KEY, KUL);
+  }
+  if (!KUL.liste.some((u) => u.id === KUL.aktifId)) KUL.aktifId = KUL.liste[0].id;
+  DEPO_KEY = progKey(KUL.aktifId);
+}
+const aktifKullanici = () => (KUL ? (KUL.liste.find((u) => u.id === KUL.aktifId) || KUL.liste[0]) : null);
+function progOkuId(id) { return progNorm(lsOku(progKey(id), {})); }
+function depoOku() {
+  if (SIFIR || BAS) return {};
+  return lsOku(DEPO_KEY, {});
+}
+let PROG = progNorm(depoOku());
+function progYaz() { lsYaz(DEPO_KEY, PROG); syncPushAktif(); }
+function tamamMiProg(p, no) { return !!(p && p.tamam && p.tamam[no]) || (+(p && p.biten[no]) || 0) >= 4; }
+function puanProg(p) { return p ? Object.values(p.biten).reduce((a, b) => a + (+b || 0), 0) : 0; }
+function bolumProg(p, b) { let n = 0; for (let no = b * 10 + 1; no <= b * 10 + 10; no++) if (tamamMiProg(p, no)) n++; return n; }
+const tarihFmt = (ts) => (ts ? new Date(ts).toLocaleDateString("tr-TR") : "—");
+const adSoyadOf = (u) => ((u.ad || "") + " " + (u.soyad || "")).trim();
+function dersAdi(no) {
+  const d = DERSLER.find((x) => x.no === no);
+  return d ? d.ad : (typeof PLAN !== "undefined" ? PLAN[no] : "") || "Ders";
+}
+function ogrenciOzet(id) {
+  const p = (KUL && id === KUL.aktifId) ? PROG : progOkuId(id);
+  let tamamSayi = 0;
+  for (let no = 1; no <= 40; no++) if (tamamMiProg(p, no)) tamamSayi++;
+  const durum = tamamSayi === 0 ? "Henüz başlamadı" : tamamSayi >= 40 ? "Kursu bitirdi 🎉"
+    : (p.enSon ? `Ders ${p.enSon}'da` : "Devam ediyor");
+  return { prog: p, tamamSayi, puan: puanProg(p), bolumler: [0, 1, 2, 3].map((b) => bolumProg(p, b)), durum };
+}
+function gorevOkuHam(id) { const v = lsOku(gorevKey(id), []); return Array.isArray(v) ? v : []; }
+function gorevOku(id) { return gorevOkuHam(id).filter((t) => !t.deleted); }
+function gorevKaydet(id, liste) { lsYaz(gorevKey(id), liste); }
+function gorevTamamMi(t, p) { return !!t.yapildi || (t.dersNo && tamamMiProg(p, t.dersNo)); }
+function gorevlerKontrol() {
+  const u = aktifKullanici(); if (!u) return;
+  const liste = gorevOku(u.id); let degisti = false;
+  for (const t of liste) if (t.dersNo && tamamMi(t.dersNo) && !t.yapildi) { t.yapildi = true; t.guncelleme = Date.now(); degisti = true; }
+  if (degisti) { gorevKaydet(u.id, liste); syncPushTasks(u.id); }
+}
+/* ---- cihazlar arasi senkron (sinif kodu ile) ---- */
+const SINIF_KEY = "nota.sinifKodu";
+const SYNC_URL_KEY = "nota.syncUrl";
+const syncUrl = () => { try { return localStorage.getItem(SYNC_URL_KEY) || "https://notavakya-sync.notavakya.workers.dev"; } catch (e) { return "https://notavakya-sync.notavakya.workers.dev"; } };
+let SINIF = "";
+try { SINIF = (localStorage.getItem(SINIF_KEY) || "").toUpperCase().trim(); } catch (e) {}
+// Yönetici PIN'i varsayılan değildir: cihaz ya öğretmen olarak kurulur ya da
+// sınıf kodu giren öğrenci cihazıdır. Öğrenci cihazı PIN kuramaz/değiştiremez.
+const ogretmenMi = () => { try { return localStorage.getItem(OGRETMEN_KEY) === "1"; } catch (e) { return false; } };
+const ogretmenYap = () => { try { localStorage.setItem(OGRETMEN_KEY, "1"); } catch (e) {} };
+const ogrenciYap = () => { try { localStorage.setItem(OGRETMEN_KEY, "0"); localStorage.removeItem(PIN_KEY); } catch (e) {} };
+const ogrenciModu = () => !!(SINIF && !ogretmenMi());
+// eski sürümde PIN'i olan cihazlar öğretmen cihazı olarak devam etsin
+try { if (localStorage.getItem(PIN_KEY) && !localStorage.getItem(OGRETMEN_KEY)) ogretmenYap(); } catch (e) {}
+function sinifKodKaydet(k) {
+  SINIF = (k || "").toUpperCase().trim();
+  try { if (SINIF) localStorage.setItem(SINIF_KEY, SINIF); else localStorage.removeItem(SINIF_KEY); } catch (e) {}
+}
+function sinifKoduUret() {
+  const harfler = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let k = "";
+  for (let i = 0; i < 8; i++) k += harfler[Math.floor(Math.random() * harfler.length)];
+  return k;
+}
+function syncDurumMetni() {
+  return SINIF ? `Bağlı sınıf kodu: ${SINIF} — ilerlemen öğretmen paneliyle senkronize ediliyor.`
+    : "Senkron kapalı: sınıf kodu girilmedi, hiçbir şey gönderilmiyor.";
+}
+async function syncFetch(yol, govde) {
+  const res = await fetch(syncUrl() + yol, govde
+    ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(govde) }
+    : undefined);
+  if (!res.ok) throw new Error("sync " + res.status);
+  return res.json();
+}
+function syncPushStudent(u) {
+  if (!SINIF || KAYIT || !u) return Promise.resolve(false);
+  const prog = (KUL && u.id === KUL.aktifId) ? PROG : progOkuId(u.id);
+  return syncFetch("/push", { code: SINIF, student: {
+    id: u.id, ad: u.ad, soyad: u.soyad || "", prog,
+    sonAktif: u.sonAktif || 0, createdAt: u.olusturma || Date.now()
+  } }).then(() => true).catch(() => false);
+}
+function syncPushTasks(studentId) {
+  if (!SINIF || KAYIT || !studentId) return Promise.resolve(false);
+  const tasks = gorevOkuHam(studentId).map((t) => ({
+    id: t.id, metin: t.metin, dersNo: t.dersNo || null, yapildi: !!t.yapildi,
+    olusturma: t.olusturma || 0, updatedAt: t.guncelleme || t.olusturma || 0, deleted: !!t.deleted
+  }));
+  return syncFetch("/tasks", { code: SINIF, studentId, tasks }).then(() => true).catch(() => false);
+}
+let syncTimer = 0;
+function syncPushAktif() {
+  if (!SINIF || KAYIT) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => { const u = aktifKullanici(); if (u) syncPushStudent(u); }, 1200);
+}
+function progBirlestir(a, b) {
+  const r = { biten: {}, enSon: 0, tamam: {}, gecmis: {} };
+  for (let no = 1; no <= 40; no++) {
+    r.biten[no] = Math.max(+a.biten[no] || 0, +b.biten[no] || 0);
+    if (tamamMiProg(a, no) || tamamMiProg(b, no)) r.tamam[no] = true;
+    r.gecmis[no] = Math.max(+a.gecmis[no] || 0, +b.gecmis[no] || 0);
+  }
+  r.enSon = Math.max(+a.enSon || 0, +b.enSon || 0);
+  return progNorm(r);
+}
+async function syncPull() {
+  if (!SINIF || KAYIT || !KUL) return false;
+  let data;
+  try { data = await syncFetch("/pull?code=" + encodeURIComponent(SINIF)); } catch (e) { return false; }
+  if (!data || !data.ok) return false;
+  let degisti = false;
+  for (const s of data.students || []) {
+    const yerel = KUL.liste.find((u) => u.id === s.id);
+    const gelenProg = progNorm(s.prog || {});
+    if (!yerel) {
+      KUL.liste.push({ id: s.id, ad: s.ad, soyad: s.soyad || "", olusturma: s.createdAt || Date.now(), sonAktif: s.sonAktif || 0 });
+      lsYaz(progKey(s.id), gelenProg);
+      degisti = true;
+    } else {
+      if ((s.sonAktif || 0) > (yerel.sonAktif || 0)) yerel.sonAktif = s.sonAktif;
+      if (s.id === KUL.aktifId) {
+        const birlesik = progBirlestir(PROG, gelenProg);
+        if (JSON.stringify(birlesik) !== JSON.stringify(PROG)) { PROG = birlesik; progYaz(); degisti = true; }
+      } else {
+        const birlesik = progBirlestir(progOkuId(s.id), gelenProg);
+        lsYaz(progKey(s.id), birlesik);
+      }
+    }
+  }
+  // gorevleri ogrenci bazinda birlestir (tombstone'lar dahil)
+  const gruplu = {};
+  for (const t of data.tasks || []) { (gruplu[t.studentId] = gruplu[t.studentId] || []).push(t); }
+  for (const sid in gruplu) {
+    const ham = gorevOkuHam(sid);
+    const map = new Map(ham.map((t) => [t.id, t]));
+    let d = false;
+    for (const t of gruplu[sid]) {
+      const eski = map.get(t.id);
+      const eskiZaman = eski ? (eski.guncelleme || eski.olusturma || 0) : -1;
+      if (!eski || (t.updatedAt || 0) > eskiZaman) {
+        map.set(t.id, { id: t.id, metin: t.metin, dersNo: t.dersNo, yapildi: !!t.yapildi,
+          olusturma: t.olusturma || 0, guncelleme: t.updatedAt || 0, deleted: !!t.deleted });
+        d = true;
+      }
+    }
+    if (d) { gorevKaydet(sid, [...map.values()]); degisti = true; }
+  }
+  lsYaz(KULL_KEY, KUL);
+  return degisti;
+}
+function syncStudentDelete(id) {
+  if (!SINIF || KAYIT || !id) return Promise.resolve(false);
+  return syncFetch("/student/delete", { code: SINIF, id }).then(() => true).catch(() => false);
+}
+function syncAdminCiz(box) {
+  const kutu = box.querySelector("#ySyncKutu");
+  if (!kutu) return;
+  if (!SINIF) {
+    kutu.innerHTML =
+      `<p style="text-align:left">Sınıf kodu üret, öğrencilere ver. Onlar kendi cihazında bu kodu girince ilerlemeleri burada görünür.</p>` +
+      `<button id="yKodUretBtn" class="birincil" type="button" style="margin-top:10px">Sınıf kodu oluştur</button>`;
+    kutu.querySelector("#yKodUretBtn").onclick = async () => {
+      ogretmenYap();
+      sinifKodKaydet(sinifKoduUret());
+      toast("Sınıf kodu oluşturuldu");
+      yoneticiListeCiz();
+      for (const u of KUL.liste) { await syncPushStudent(u); await syncPushTasks(u.id); }
+      toast("Sınıf kodu oluşturuldu: " + SINIF);
+    };
+  } else {
+    kutu.innerHTML =
+      `<p style="text-align:left">Sınıf kodun: <b style="color:var(--altin);font-size:18px;letter-spacing:.08em">${esc(SINIF)}</b><br>` +
+      `Öğrenci cihazlarında profil penceresinden bu kodu gir.</p>` +
+      `<div class="formSatir"><button id="yKodKopyalaBtn" class="ikincil" type="button" style="margin:0;flex:1">Kodu kopyala</button>` +
+      `<button id="ySenkronBtn" class="formBtn" type="button">Şimdi senkronize et</button></div>`;
+    kutu.querySelector("#yKodKopyalaBtn").onclick = () => {
+      if (navigator.clipboard) navigator.clipboard.writeText(SINIF).then(() => toast("Kod kopyalandı")).catch(() => toast("Kodu elle kopyala: " + SINIF));
+      else toast("Kod: " + SINIF);
+    };
+    kutu.querySelector("#ySenkronBtn").onclick = async () => {
+      await syncPull();
+      for (const u of KUL.liste) { await syncPushStudent(u); await syncPushTasks(u.id); }
+      profilCiz(); gorevlerimiCiz(); haritaCiz();
+      yoneticiListeCiz();
+      toast("Senkron tamamlandı");
+    };
+  }
+}
+
+function kullaniciEkle(ad, soyad) {
+  if (!KUL) return null;
+  ad = (ad || "").trim(); if (!ad) return null;
+  const id = "k" + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+  const u = { id, ad, soyad: (soyad || "").trim(), olusturma: Date.now(), sonAktif: Date.now() };
+  KUL.liste.push(u); lsYaz(KULL_KEY, KUL);
+  lsYaz(progKey(id), progNorm({})); gorevKaydet(id, []);
+  syncPushStudent(u);
+  return u;
+}
+function kullaniciAc(id) {
+  if (!KUL || id === KUL.aktifId || !KUL.liste.some((u) => u.id === id)) return;
+  if (ogrenciModu()) { toast("Bu cihazda profil değiştirilemez"); return; }
+  progYaz();
+  KUL.aktifId = id;
+  const u = aktifKullanici(); if (u) u.sonAktif = Date.now();
+  lsYaz(KULL_KEY, KUL);
+  DEPO_KEY = progKey(id);
+  PROG = progNorm(depoOku());
+  gorevlerKontrol();
+  profilCiz(); gorevlerimiCiz(); haritaCiz();
+  if (u) syncPushStudent(u);
+}
+function profilCiz() {
+  const u = aktifKullanici(); if (!u) return;
+  $("profilAd").textContent = adSoyadOf(u) || "Misafir";
+  $("profilAvatar").textContent = (u.ad[0] || "?").toUpperCase();
+}
+function gorevlerimiCiz() {
+  const kart = $("gorevKart"), ul = $("gorevListe");
+  const u = aktifKullanici();
+  if (!u || KAYIT) { kart.hidden = true; return; }
+  const liste = gorevOku(u.id);
+  kart.hidden = !liste.length;
+  ul.innerHTML = "";
+  for (const t of liste) {
+    const tam = gorevTamamMi(t, PROG);
+    const li = document.createElement("li");
+    if (tam) li.classList.add("yapildi");
+    li.innerHTML = `<button type="button" class="kutu" aria-label="Görevi işaretle">${tam ? "✓" : ""}</button><span class="metin"></span>` +
+      (t.dersNo ? `<a class="dersLink" href="?ders=${t.dersNo}">Ders ${t.dersNo}</a>` : "");
+    li.querySelector(".metin").textContent = t.metin;
+    li.querySelector(".kutu").addEventListener("click", () => {
+      t.yapildi = !t.yapildi; t.guncelleme = Date.now(); gorevKaydet(u.id, liste); gorevlerimiCiz(); syncPushTasks(u.id);
+    });
+    ul.appendChild(li);
+  }
+}
+function profilListeCiz() {
+  const el = $("profilListe"); el.innerHTML = "";
+  const ogrenci = ogrenciModu();
+  // öğrenci cihazı: sadece kendi profili görünür, geçiş yok
+  $("profilAciklama").textContent = ogrenci
+    ? "Bu cihaz senin öğrenci cihazın. Başka öğrenciye buradan geçemezsin; öğretmen panelini öğretmen cihazında kullan."
+    : "Profilini seç, kendi ilerlemen kaldığı yerden devam etsin.";
+  $("profilYeniBaslik").textContent = ogrenci ? "Adını yaz" : "Yeni öğrenci";
+  $("yeniEkleBtn").textContent = ogrenci ? "Kaydet" : "Ekle";
+  $("sinifKodForm").hidden = ogrenci;
+  const sinifNot = $("sinifOgrenciNot");
+  sinifNot.hidden = !ogrenci;
+  if (ogrenci) sinifNot.textContent = `Sınıf kodu: ${SINIF} — bu cihazdan başka öğrenciye geçilemez.`;
+  const liste = ogrenci ? KUL.liste.filter((u) => u.id === KUL.aktifId) : KUL.liste;
+  for (const u of liste) {
+    const oz = ogrenciOzet(u.id);
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "ogrRow";
+    b.innerHTML = `<span class="avatar">${esc((u.ad[0] || "?").toUpperCase())}</span>` +
+      `<span class="bilgi"><b>${esc(adSoyadOf(u))}</b>` +
+      `<i>${oz.tamamSayi}/40 ders · ${oz.puan} puan · ${esc(oz.durum)}</i>` +
+      `<span class="miniBar"><i style="width:${Math.round((oz.tamamSayi / 40) * 100)}%"></i></span></span>` +
+      (u.id === KUL.aktifId ? `<span class="chip aktif">${ogrenci ? "Sen" : "Aktif"}</span>` : "");
+    if (!ogrenci) b.addEventListener("click", () => {
+      kullaniciAc(u.id);
+      $("profilPerde").hidden = true;
+      toast(`${adSoyadOf(u)} açıldı`);
+    });
+    else b.style.cursor = "default";
+    el.appendChild(b);
+  }
+}
+
+/* ---- yonetici (ogretmen) paneli ---- */
+function pinDogru() { try { return localStorage.getItem(PIN_KEY) || ""; } catch (e) { return ""; } }
+function yoneticiAc() {
+  $("yoneticiPerde").hidden = false;
+  $("yoneticiPinKutu").hidden = false;
+  $("yoneticiPanel").hidden = true;
+  $("pinGirisKutu").hidden = false;
+  $("pinKurKutu").hidden = true;
+  $("yoneticiOgrenciKutu").hidden = true;
+  if (ogrenciModu()) {
+    // öğrenci cihazı: ne PIN girebilir ne de yeni PIN kurabilir
+    $("pinGirisKutu").hidden = true;
+    $("yoneticiOgrenciKutu").hidden = false;
+    return;
+  }
+  const pin = pinDogru();
+  if (!pin) {
+    $("pinGirisKutu").hidden = true;
+    $("pinKurKutu").hidden = false;
+    $("pinYeni").value = ""; $("pinYeniTekrar").value = "";
+    setTimeout(() => $("pinYeni").focus(), 60);
+    return;
+  }
+  $("pinInput").value = "";
+  setTimeout(() => $("pinInput").focus(), 60);
+}
+function pinKur() {
+  if (ogrenciModu()) { toast("Bu cihaz öğrenci cihazı"); return; }
+  const v = $("pinYeni").value.trim(), v2 = $("pinYeniTekrar").value.trim();
+  if (v.length < 4) { toast("PIN en az 4 karakter olsun"); return; }
+  if (v !== v2) { toast("PIN'ler aynı değil"); return; }
+  try { localStorage.setItem(PIN_KEY, v); } catch (e) {}
+  ogretmenYap();
+  $("pinKurKutu").hidden = true;
+  $("yoneticiPanel").hidden = false;
+  yoneticiListeCiz();
+  toast("PIN kuruldu");
+}
+function yoneticiKapat() { $("yoneticiPerde").hidden = true; }
+async function pinDene() {
+  if (ogrenciModu()) { toast("Bu cihaz öğrenci cihazı"); return; }
+  const pin = pinDogru();
+  if (pin && $("pinInput").value === pin) {
+    $("yoneticiPinKutu").hidden = true;
+    $("yoneticiPanel").hidden = false;
+    yoneticiListeCiz();
+    if (SINIF) {
+      await syncPull();
+      for (const u of KUL.liste) syncPushStudent(u); // mevcut öğrencileri de buluta bas
+      profilCiz(); gorevlerimiCiz(); haritaCiz();
+      yoneticiListeCiz();
+    }
+  } else toast("PIN yanlış");
+}
+function yoneticiListeCiz() {
+  const box = $("yoneticiIcerik");
+  box.innerHTML =
+    `<h2>👩‍🏫 Yönetici paneli</h2>` +
+    `<p style="text-align:left">Öğrencinin üstüne dokun: ilerlemesini gör, görev ekle.</p>` +
+    `<div class="panelAltBaslik">Öğrenci ekle</div>` +
+    `<div class="formSatir"><input id="yAd" placeholder="Ad" maxlength="30" autocomplete="off">` +
+    `<input id="ySoyad" placeholder="Soyad" maxlength="30" autocomplete="off">` +
+    `<button id="yEkleBtn" class="formBtn" type="button">Ekle</button></div>` +
+    `<div class="panelAltBaslik">Öğrenciler</div><div id="yOgrListe"></div>` +
+    `<div class="panelAltBaslik">Cihazlar arası senkron</div><div id="ySyncKutu"></div>` +
+    `<div class="panelAltBaslik">Yönetici PIN'i</div>` +
+    `<div class="formSatir"><input id="yEskiPin" type="password" inputmode="numeric" placeholder="Şu anki PIN" autocomplete="off">` +
+    `<input id="yYeniPin" type="password" inputmode="numeric" placeholder="Yeni PIN" autocomplete="off">` +
+    `<button id="yPinBtn" class="formBtn" type="button">Değiştir</button></div>` +
+    `<button class="ikincil" id="yKapatBtn" type="button" style="margin-top:16px">Paneli kapat</button>`;
+  const liste = box.querySelector("#yOgrListe");
+  for (const u of KUL.liste) {
+    const oz = ogrenciOzet(u.id);
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "ogrRow";
+    b.innerHTML = `<span class="avatar">${esc((u.ad[0] || "?").toUpperCase())}</span>` +
+      `<span class="bilgi"><b>${esc(adSoyadOf(u))}</b>` +
+      `<i>${oz.tamamSayi}/40 ders · ${oz.puan} puan · son aktif ${tarihFmt(u.sonAktif)}</i>` +
+      `<span class="miniBar"><i style="width:${Math.round((oz.tamamSayi / 40) * 100)}%"></i></span></span>` +
+      `<span class="chip${u.id === KUL.aktifId ? " aktif" : ""}">${u.id === KUL.aktifId ? "Aktif" : esc(oz.durum.split(" ")[0])}</span>`;
+    b.addEventListener("click", () => yoneticiDetayCiz(u.id));
+    liste.appendChild(b);
+  }
+  box.querySelector("#yEkleBtn").onclick = () => {
+    const u = kullaniciEkle(box.querySelector("#yAd").value, box.querySelector("#ySoyad").value);
+    if (u) { toast("Öğrenci eklendi"); yoneticiListeCiz(); profilListeCiz(); }
+    else toast("Ad yazmayı unuttun");
+  };
+  box.querySelector("#yPinBtn").onclick = () => {
+    if (ogrenciModu()) { toast("Bu cihaz öğrenci cihazı"); return; }
+    const eski = box.querySelector("#yEskiPin").value.trim();
+    if (eski !== pinDogru()) { toast("Şu anki PIN yanlış"); return; }
+    const v = box.querySelector("#yYeniPin").value.trim();
+    if (v.length < 4) { toast("PIN en az 4 karakter olsun"); return; }
+    try { localStorage.setItem(PIN_KEY, v); } catch (e) {}
+    ogretmenYap();
+    toast("PIN değiştirildi");
+  };
+  box.querySelector("#yKapatBtn").onclick = yoneticiKapat;
+  syncAdminCiz(box);
+}
+function yoneticiDetayCiz(id) {
+  const u = KUL.liste.find((x) => x.id === id);
+  if (!u) return yoneticiListeCiz();
+  const oz = ogrenciOzet(id), p = oz.prog;
+  const bolumAdlari = ["Bölüm 1 · İlk Adımlar", "Bölüm 2 · Portede Okuma", "Bölüm 3 · Ritim", "Bölüm 4 · Siyah Tuşlar ve Akorlar"];
+  const bitenSatirlar = [];
+  for (let no = 1; no <= 40; no++) if (tamamMiProg(p, no))
+    bitenSatirlar.push(`<div class="satir"><b>Ders ${no}</b><span>${esc(dersAdi(no))}</span>` +
+      `<span style="margin-left:auto">${p.biten[no] || 0}/5</span><span>${tarihFmt(p.gecmis[no])}</span></div>`);
+  const gorevler = gorevOku(id);
+  const box = $("yoneticiIcerik");
+  box.innerHTML =
+    `<div class="detayBaslik"><button id="yGeriBtn" class="geriBtn" type="button" aria-label="Listeye dön">←</button>` +
+    `<div><h2 style="margin:0">${esc(adSoyadOf(u))}</h2>` +
+    `<p style="text-align:left;margin:2px 0 0">${esc(oz.durum)} · ${oz.puan} puan · son aktif ${tarihFmt(u.sonAktif)}</p></div></div>` +
+    `<div class="panelAltBaslik">Bölüm ilerlemesi</div>` +
+    `<div class="bolumKartlari">` + bolumAdlari.map((b, i) =>
+      `<div class="bolumKarti"><b>${b}</b><i>${oz.bolumler[i]}/10 ders</i><span class="miniBar"><i style="width:${oz.bolumler[i] * 10}%"></i></span></div>`).join("") + `</div>` +
+    `<div class="panelAltBaslik">Bitirdiği dersler</div><div class="satirListe">` +
+    (bitenSatirlar.join("") || '<div class="bosNot">Henüz bitirilmiş ders yok.</div>') + `</div>` +
+    `<div class="panelAltBaslik">Görevler</div><div class="satirListe" id="yGorevListe"></div>` +
+    `<div class="formSatir"><input id="yGorevMetin" placeholder="Görev yaz (örn. 10 dk serbest çal)" maxlength="120" autocomplete="off">` +
+    `<select id="yGorevDers"><option value="">Derse bağlama</option>` +
+    Array.from({ length: 40 }, (_, i) => `<option value="${i + 1}">Ders ${i + 1}</option>`).join("") +
+    `</select><button id="yGorevEkleBtn" class="formBtn" type="button">Ekle</button></div>` +
+    `<button id="yOgrAcBtn" class="birincil" type="button" style="margin-top:16px">${id === KUL.aktifId ? "Şu an aktif öğrenci" : "Öğrenci olarak aç"}</button>` +
+    `<button id="ySifirlaBtn" class="ikincil" type="button">İlerlemeyi sıfırla</button>` +
+    `<button id="ySilBtn" class="tehlikeBtn" type="button">Öğrenciyi sil</button>` +
+    `<button id="yKapatBtn2" class="baglanti" type="button" style="display:block;margin:12px auto 0">Paneli kapat</button>`;
+  const gorevListesiCiz = () => {
+    const gl = box.querySelector("#yGorevListe");
+    gl.innerHTML = "";
+    const liste = gorevOku(id);
+    if (!liste.length) { gl.innerHTML = '<div class="bosNot">Henüz görev yok.</div>'; return; }
+    liste.forEach((t) => {
+      const tam = gorevTamamMi(t, p);
+      const row = document.createElement("div");
+      row.className = "satir";
+      row.innerHTML = `<span class="yapildiIsaret">${tam ? "✓" : "•"}</span><span>${esc(t.metin)}${t.dersNo ? ` · <b>Ders ${t.dersNo}</b>` : ""}</span>` +
+        `<button type="button" class="silBtn">Sil</button>`;
+      row.querySelector(".silBtn").addEventListener("click", () => {
+        const liste = gorevOkuHam(id);
+        const hedef = liste.find((x) => x.id === t.id);
+        if (hedef) { hedef.deleted = true; hedef.guncelleme = Date.now(); }
+        gorevKaydet(id, liste);
+        gorevListesiCiz(); gorevlerimiCiz(); syncPushTasks(id);
+      });
+      gl.appendChild(row);
+    });
+  };
+  gorevListesiCiz();
+  box.querySelector("#yGeriBtn").onclick = yoneticiListeCiz;
+  box.querySelector("#yKapatBtn2").onclick = yoneticiKapat;
+  box.querySelector("#yGorevEkleBtn").onclick = () => {
+    let metin = box.querySelector("#yGorevMetin").value.trim();
+    const dersNo = +(box.querySelector("#yGorevDers").value || 0) || null;
+    if (!metin && dersNo) metin = `${dersNo}. dersi bitir`;
+    if (!metin) { toast("Görev yaz ya da ders seç"); return; }
+    const liste = gorevOkuHam(id);
+    const simdi = Date.now();
+    liste.push({ id: "g" + simdi.toString(36) + Math.random().toString(36).slice(2, 6), metin, dersNo, yapildi: false, olusturma: simdi, guncelleme: simdi });
+    gorevKaydet(id, liste);
+    gorevListesiCiz(); gorevlerimiCiz(); syncPushTasks(id);
+    toast("Görev eklendi");
+  };
+  box.querySelector("#yOgrAcBtn").onclick = () => {
+    kullaniciAc(id); yoneticiKapat();
+    toast(`${adSoyadOf(u)} açıldı`);
+  };
+  box.querySelector("#ySifirlaBtn").onclick = () => {
+    if (!confirm(`${adSoyadOf(u)} öğrencisinin ilerlemesi silinsin mi?`)) return;
+    if (id === KUL.aktifId) { PROG = progNorm({}); progYaz(); haritaCiz(); }
+    else lsYaz(progKey(id), progNorm({}));
+    yoneticiDetayCiz(id);
+  };
+  box.querySelector("#ySilBtn").onclick = async () => {
+    if (KUL.liste.length <= 1) { toast("Son öğrenci silinemez"); return; }
+    if (!confirm(`${adSoyadOf(u)} öğrencisi ve ilerlemesi silinsin mi?`)) return;
+    await syncStudentDelete(id);
+    KUL.liste = KUL.liste.filter((x) => x.id !== id);
+    try { localStorage.removeItem(progKey(id)); localStorage.removeItem(gorevKey(id)); } catch (e) {}
+    if (KUL.aktifId === id) {
+      KUL.aktifId = KUL.liste[0].id;
+      DEPO_KEY = progKey(KUL.aktifId);
+      PROG = progNorm(depoOku());
+    }
+    lsYaz(KULL_KEY, KUL);
+    profilCiz(); gorevlerimiCiz(); haritaCiz();
+    yoneticiListeCiz();
+    toast("Öğrenci silindi");
+  };
+}
+
+function toplamPuan() {
+  return Object.values(PROG.biten).reduce((a, b) => a + (+b || 0), 0);
+}
+function tamamMi(no) {
+  return !!(PROG.tamam && PROG.tamam[no]) || (+PROG.biten[no] || 0) >= 4;
+}
+function bitenSayisi() {
+  let n = 0;
+  for (let no = 1; no <= BOLUM_BOY; no++) if (tamamMi(no)) n++;
+  return n;
+}
+function kilitsiz(no) {
+  if (no === 1) return true;
+  return tamamMi(no - 1);
+}
+function dersBitirKaydet(puan) {
+  PROG.biten[DERS.no] = Math.max(+PROG.biten[DERS.no] || 0, puan);
+  if (DERS.yeni) PROG.tamam[DERS.no] = true; // revize akışta ders bitince açılır, puan sadece yıldızdır
+  PROG.enSon = DERS.no;
+  PROG.gecmis[DERS.no] = Date.now();
+  const u = aktifKullanici();
+  if (u) { u.sonAktif = Date.now(); lsYaz(KULL_KEY, KUL); }
+  progYaz();
+  gorevlerKontrol();
+}
+
+let toastTimer = 0;
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("goster");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("goster"), 2400);
+}
+
+/* ---------------------------------------------------------------- harita */
+const PLAN = {
+  16: "Defter çizgileri", 17: "Oku ve bas", 18: "Gör, duy, eşleştir", 19: "Porteden mini melodi", 20: "Bölüm finali: yazılı melodi",
+  21: "Vuruş nedir?", 22: "Dörtlük nota", 23: "Sekizlik adımlar", 24: "Sus (dinlenme)", 25: "İki vuruşluk ölçü",
+  26: "Metronomla çal", 27: "Uzun–kısa oyunları", 28: "Ritmi kulağınla bul", 29: "Ritimli melodi", 30: "Bölüm finali: ritmik şarkı",
+  31: "Siyah tuşların haritası", 32: "Diyez: yarım adım yukarı", 33: "Bemol: yarım adım aşağı", 34: "Aynı ses, iki isim", 35: "Diyezsiz dost: Do majör",
+  36: "Mutlu akor: Do–Mi–Sol", 37: "Üç nota birden", 38: "Minör renk: Mi–Sol–Si", 39: "Kalın kök + melodi", 40: "Final: kendi şarkın"
+};
+const BOLUM_BASLIKLARI = {
+  11: "Bölüm 2 · Portede Okuma", 21: "Bölüm 3 · Ritim", 31: "Bölüm 4 · Siyah Tuşlar ve Akorlar"
+};
+
+function haritaCiz() {
+  const liste = $("liste");
+  liste.innerHTML = "";
+  const biten = bitenSayisi();
+
+  for (let no = 1; no <= TOPLAM_DERS; no++) {
+    if (BOLUM_BASLIKLARI[no]) {
+      const bh = document.createElement("div");
+      bh.className = "bolumTop";
+      bh.style.cssText = "grid-column:1/-1;margin-top:20px";
+      bh.innerHTML = `<h2>${BOLUM_BASLIKLARI[no]}</h2><span></span>`;
+      liste.appendChild(bh);
+    }
+    const varMi = DERSLER.some((d) => d.no === no);
+    const ders = DERSLER.find((d) => d.no === no);
+    const ad = ders ? ders.ad : PLAN[no] || "Ders";
+    const alt = ders ? ders.alt : "Bu ders henüz hazırlanıyor";
+    const puan = +PROG.biten[no] || 0;
+    const tamam = tamamMi(no);
+    const acik = varMi && kilitsiz(no);
+    const etiket = tamam ? `✓ ${puan}/5` : !varMi ? "Yakında" : acik ? "Başla" : "Kilitli";
+
+    const el = document.createElement(varMi && acik ? "a" : "button");
+    el.className = "kart";
+    if (tamam) el.classList.add("tamam");
+    if (varMi && acik && !tamam) el.classList.add("acik");
+    if (varMi && !acik) el.classList.add("kilitli");
+    if (!varMi) el.classList.add("yakinda");
+    if (varMi && acik) {
+      el.href = `?ders=${no}`;
+    } else if (varMi) {
+      el.type = "button";
+    } else {
+      el.tabIndex = -1;
+      el.setAttribute("aria-disabled", "true");
+    }
+    el.innerHTML =
+      `<span class="no">${String(no).padStart(2, "0")}</span>` +
+      `<span class="bilgi"><b>${ad}</b><i>${alt}</i></span>` +
+      `<span class="durum">${etiket}</span>`;
+
+    if (varMi && !acik) {
+      el.addEventListener("click", () => {
+        el.classList.remove("sars");
+        void el.offsetWidth;
+        el.classList.add("sars");
+        toast(`Önce ${no - 1}. dersi bitir`);
+      });
+    }
+    liste.appendChild(el);
+  }
+
+  let toplamBiten = 0;
+  for (let no = 1; no <= TOPLAM_DERS; no++) if (tamamMi(no)) toplamBiten++;
+  $("stDers").textContent = String(toplamBiten);
+  $("stPuan").textContent = String(toplamPuan());
+  $("bolumSayi").textContent = `${biten} / ${BOLUM_BOY} ders · Bölüm 1`;
+  $("bolumYuzde").textContent = `%${Math.round((biten / BOLUM_BOY) * 100)}`;
+  $("bolumBar").style.width = `${(biten / BOLUM_BOY) * 100}%`;
+
+  const atAcik = biten >= BOLUM_BOY;
+  $("atBtn").textContent = atAcik ? "Aç" : "Önizle";
+  $("atAciklama").textContent = atAcik
+    ? "Şarkını yaz, çal ve kaydet"
+    : `${BOLUM_BOY} dersi bitirince açılır · önizleme serbest`;
+}
+
+function haritaAc() {
+  document.body.classList.add("sayfa");
+  $("site").hidden = false;
+  $("scrHarita").hidden = false;
+  haritaCiz();
+  profilCiz();
+  gorevlerKontrol();
+  gorevlerimiCiz();
+  $("sifirla").onclick = () => {
+    const u = aktifKullanici();
+    if (!confirm(`${u ? adSoyadOf(u) + " öğrencisinin" : "Ders"} ilerlemesi ve puanlar silinsin mi?`)) return;
+    PROG = progNorm({});
+    progYaz();
+    haritaCiz();
+    gorevlerimiCiz();
+    toast("İlerleme sıfırlandı");
+  };
+  $("profilBtn").onclick = () => {
+    profilListeCiz();
+    $("sinifKodInput").value = SINIF;
+    $("sinifDurum").textContent = syncDurumMetni();
+    $("profilPerde").hidden = false;
+  };
+  $("profilKapat").onclick = () => { $("profilPerde").hidden = true; };
+  $("yeniEkleBtn").onclick = () => {
+    const ad = $("yeniAd").value.trim(), soyad = $("yeniSoyad").value.trim();
+    if (!ad) { toast("Ad yazmayı unuttun"); return; }
+    if (ogrenciModu()) {
+      // öğrenci cihazı: yeni profil açmaz, kendi profilinin adını günceller
+      const u = aktifKullanici();
+      if (u) { u.ad = ad; u.soyad = soyad; u.sonAktif = Date.now(); lsYaz(KULL_KEY, KUL); syncPushStudent(u); }
+      $("yeniAd").value = ""; $("yeniSoyad").value = "";
+      profilListeCiz(); profilCiz();
+      toast("Adın kaydedildi");
+      return;
+    }
+    const u = kullaniciEkle(ad, soyad);
+    if (!u) { toast("Ad yazmayı unuttun"); return; }
+    $("yeniAd").value = ""; $("yeniSoyad").value = "";
+    kullaniciAc(u.id); // yeni ogrenciyi hemen aktif yap
+    profilListeCiz();
+    toast(`${adSoyadOf(u)} eklendi`);
+  };
+  $("sinifKodBtn").onclick = async () => {
+    const kod = $("sinifKodInput").value.toUpperCase().trim();
+    if (kod && !/^[A-Z0-9]{6,12}$/.test(kod)) { toast("Kod 6-12 harf/rakam olmalı"); return; }
+    sinifKodKaydet(kod);
+    if (kod && !ogretmenMi()) ogrenciYap(); // sınıfa katılan cihaz öğrenci cihazıdır
+    profilListeCiz();
+    $("sinifDurum").textContent = kod ? "Bağlanıyor…" : syncDurumMetni();
+    if (kod) {
+      const u = aktifKullanici();
+      if (u) await syncPushStudent(u);
+      const degisti = await syncPull();
+      $("sinifDurum").textContent = degisti ? `Bağlandı (${SINIF}) — veriler güncellendi.` : syncDurumMetni();
+      profilCiz(); gorevlerimiCiz(); haritaCiz();
+    } else {
+      $("sinifDurum").textContent = syncDurumMetni();
+      toast("Senkron kapatıldı");
+    }
+  };
+  $("yoneticiBtn").onclick = yoneticiAc;
+  $("pinGirisBtn").onclick = pinDene;
+  $("pinInput").onkeydown = (e) => { if (e.key === "Enter") pinDene(); };
+  $("pinKurBtn").onclick = pinKur;
+  $("pinYeniTekrar").onkeydown = (e) => { if (e.key === "Enter") pinKur(); };
+  $("yoneticiKapatPin").onclick = yoneticiKapat;
+  $("pinKapatKur").onclick = yoneticiKapat;
+  $("yoneticiKapatOgr").onclick = yoneticiKapat;
+
+  // sayfa acilisinda sinifi sessizce senkronize et
+  if (SINIF) {
+    syncPull().then((degisti) => {
+      if (!degisti) return;
+      profilCiz(); gorevlerimiCiz(); haritaCiz();
+      if (!$("yoneticiPerde").hidden && !$("yoneticiPanel").hidden) yoneticiListeCiz();
+    });
+    const u = aktifKullanici();
+    if (u) syncPushStudent(u);
+  }
+}
+
+/* ---------------------------------------------------------------- ders */
+function gorevYaz() {
+  const el = $("dersGorev");
+  if (!el) return;
+  if (LIVE.serbest) { el.textContent = "Serbest"; return; }
+  el.textContent = `${Math.min(LIVE.gorev + 1, SORU_SAYISI)} / ${SORU_SAYISI}`;
+}
+
+/* revize akış görevleri: bul (görerek) · duy (kulakla) · yankı (çal) */
+function protoTemizle() {
+  if (LIVE.proto && LIVE.proto.zamanlayicilar) LIVE.proto.zamanlayicilar.forEach(clearTimeout);
+}
+function protoDiziCal() {
+  if (!LIVE.proto || !LIVE.proto.dizi) return;
+  protoTemizle();
+  LIVE.proto.index = 0;
+  LIVE.proto.feedback = "";
+  LIVE.proto.zamanlayicilar = [];
+  LIVE.proto.dizi.forEach((m, i) => {
+    const id = setTimeout(() => {
+      press(m, tNow); playNote(m, 0.75, 0.15);
+      const r = setTimeout(() => release(m), 430);
+      if (LIVE.proto) LIVE.proto.zamanlayicilar.push(r);
+      draw();
+    }, 350 + i * 650);
+    LIVE.proto.zamanlayicilar.push(id);
+  });
+  draw();
+}
+function protoBitir() {
+  protoTemizle();
+  if (!LIVE.denendi) LIVE.puan++;
+  LIVE.gecis = true; playCorrect(); gorevYaz();
+  setTimeout(sonrakiGorev, 1100);
+}
+function protoVurBaslat() {
+  const p = LIVE.proto; if (!p) return;
+  protoTemizle();
+  p.zamanlayicilar = [];
+  p.vurT0 = tNow + 900;
+  p.sonuclar = [];
+  const adet = p.adim.adet || 8;
+  for (let k = 0; k < adet + 3; k++) {
+    const id = setTimeout(() => { if (LIVE.proto === p) playTick(p.adim.olcu && k % p.adim.olcu !== 0 ? false : true); },
+      900 + k * p.beatMs);
+    p.zamanlayicilar.push(id);
+  }
+}
+function protoTapla() {
+  const p = LIVE.proto; if (!p || LIVE.gecis) return;
+  if (p.tur === "vur") {
+    if (tNow < p.vurT0) return;
+    const faz = (tNow - p.vurT0) % p.beatMs;
+    const dist = Math.min(faz, p.beatMs - faz);
+    const dogruMu = dist < 210;
+    p.sonuclar.push(dogruMu);
+    if (!dogruMu) { LIVE.denendi = true; p.feedback = "kacirdi"; playTick(false); }
+    else { p.feedback = ""; playTick(true); }
+    const adet = p.adim.adet || 8;
+    if (p.sonuclar.length >= adet) {
+      const dogruSayi = p.sonuclar.filter(Boolean).length;
+      if (dogruSayi >= Math.ceil(adet * 0.6)) { p.feedback = "dogru"; protoBitir(); }
+      else {
+        LIVE.denendi = true; p.feedback = "yanlis"; playWrong();
+        const id = setTimeout(() => { if (LIVE.proto === p) protoVurBaslat(); }, 1200);
+        p.zamanlayicilar.push(id);
+      }
+    }
+  } else if (p.tur === "ritimyanki") {
+    if (p.demoAktif) return;
+    p.taps.push(tNow);
+    playTick(p.taps.length === 1);
+    p.feedback = "";
+    if (p.taps.length >= p.desen.length) {
+      const bas = p.taps[0], toplamBeat = p.desen[p.desen.length - 1] || 1;
+      const tempo = (p.taps[p.taps.length - 1] - bas) / toplamBeat; // ms / beat (öğrencinin temposu)
+      let gecti = tempo > 150;
+      for (let i = 1; i < p.desen.length && gecti; i++) {
+        const beklenen = bas + p.desen[i] * tempo;
+        if (Math.abs(p.taps[i] - beklenen) > Math.max(140, 0.42 * tempo)) gecti = false;
+      }
+      if (gecti) { p.feedback = "dogru"; protoBitir(); }
+      else {
+        LIVE.denendi = true; p.feedback = "yanlis"; p.taps = []; playWrong();
+        const id = setTimeout(() => { if (LIVE.proto === p) protoRitimCal(); }, 1300);
+        p.zamanlayicilar.push(id);
+      }
+    }
+  }
+  draw();
+}
+function protoRitimCal() {
+  const p = LIVE.proto; if (!p || !p.desen) return;
+  protoTemizle();
+  p.zamanlayicilar = [];
+  p.taps = []; p.feedback = ""; p.demoAktif = true; p.demoIndex = -1;
+  p.desen.forEach((b, i) => {
+    const id = setTimeout(() => {
+      if (LIVE.proto !== p) return;
+      p.demoIndex = i; playTick(i === 0);
+      const r = setTimeout(() => { if (LIVE.proto === p) { p.demoIndex = -1; if (i === p.desen.length - 1) p.demoAktif = false; } }, 260);
+      p.zamanlayicilar.push(r);
+    }, 650 + b * p.beatMs);
+    p.zamanlayicilar.push(id);
+  });
+  draw();
+}
+function protoAkorCal() {
+  const p = LIVE.proto; if (!p || !p.dizi) return;
+  protoTemizle();
+  p.zamanlayicilar = [];
+  p.dizi.forEach((m, i) => {
+    const id = setTimeout(() => {
+      if (LIVE.proto !== p) return;
+      press(m, tNow); playNote(m, 0.7, 0.14);
+      const r = setTimeout(() => release(m), 400);
+      p.zamanlayicilar.push(r);
+    }, 350 + i * 550);
+    p.zamanlayicilar.push(id);
+  });
+  const son = setTimeout(() => {
+    if (LIVE.proto !== p) return;
+    p.dizi.forEach((m) => { press(m, tNow); playNote(m, 1.4, 0.13); });
+    const r = setTimeout(() => p.dizi.forEach((m) => release(m)), 900);
+    p.zamanlayicilar.push(r);
+  }, 350 + p.dizi.length * 550 + 250);
+  p.zamanlayicilar.push(son);
+  draw();
+}
+
+function protoGorev() {
+  const adim = DERS.adimlar[LIVE.gorev] || DERS.adimlar[0];
+  protoTemizle();
+  LIVE.proto = {
+    tur: adim.tur, adim, midi: adim.midi || null, dizi: adim.dizi || null, desen: adim.desen || null,
+    index: 0, feedback: "", zamanlayicilar: [], bulunan: [], taps: [], sonuclar: [],
+    beatMs: adim.bpm ? Math.round(60000 / adim.bpm) : 750, vurT0: null, demoIndex: -1, demoAktif: false
+  };
+  LIVE.denendi = false;
+  LIVE.gecis = false;
+  if (adim.tur === "yanki") {
+    S.quiz = { on: false, target: null, options: [], chosen: null, result: null, wrong: [], t0: tNow };
+    gorevYaz();
+    protoDiziCal();
+    return;
+  }
+  if (adim.tur === "akor") {
+    S.quiz = { on: false, target: null, options: [], chosen: null, result: null, wrong: [], t0: tNow };
+    gorevYaz();
+    protoAkorCal();
+    return;
+  }
+  if (adim.tur === "vur") {
+    S.quiz = { on: false, target: null, options: [], chosen: null, result: null, wrong: [], t0: tNow };
+    gorevYaz();
+    protoVurBaslat();
+    return;
+  }
+  if (adim.tur === "ritimyanki") {
+    S.quiz = { on: false, target: null, options: [], chosen: null, result: null, wrong: [], t0: tNow };
+    gorevYaz();
+    protoRitimCal();
+    return;
+  }
+  if (adim.tur === "karsilastir") {
+    // iki ses çalınır; hedef = yüksek olan (adim.midi). Seçenekler sadece o ikisi.
+    const seceneklerK = [...new Set(adim.dizi)].sort(() => Math.random() - 0.5);
+    LIVE.hedef = adim.midi;
+    startQuiz(tNow, adim.midi, seceneklerK);
+    S.quiz.prompt = adim.baslik;
+    gorevYaz();
+    protoDiziCal();
+    return;
+  }
+  const secenekler = [...new Set([adim.midi, ...DERS.notalar])].sort(() => Math.random() - 0.5);
+  LIVE.hedef = adim.midi;
+  startQuiz(tNow, adim.midi, secenekler);
+  S.quiz.prompt = adim.tur === "bul" ? `${isimOf(adim.midi, adim)} tuşunu bul`
+    : adim.tur === "oku" ? adim.baslik
+    : "Hangi notayı duydun?";
+  gorevYaz();
+  if (adim.tur === "duy") {
+    if (adim.ref != null) {
+      playNote(adim.ref, 0.95, 0.15);
+      const id = setTimeout(() => { if (LIVE.proto && LIVE.proto.adim === adim) playNote(adim.midi, 1.15, 0.16); }, 950);
+      LIVE.proto.zamanlayicilar.push(id);
+    } else {
+      playNote(adim.midi, 1.35, 0.16);
+    }
+  }
+}
+
+function yeniGorev() {
+  if (protoAktif()) { protoGorev(); return; }
+  const havuz = (DERS.anahtar === "alter" ? BLACKS : WHITES).map((k) => k.midi);
+  if (!havuz.length) return;
+  const hedef = havuz[Math.floor(Math.random() * havuz.length)];
+  const secenek = new Set([hedef]);
+  while (secenek.size < Math.min(4, havuz.length)) {
+    secenek.add(havuz[Math.floor(Math.random() * havuz.length)]);
+  }
+  const options = [...secenek].sort(() => Math.random() - 0.5);
+
+  LIVE.hedef = hedef;
+  LIVE.denendi = false;
+  LIVE.gecis = false;
+  startQuiz(tNow, hedef, options);
+  gorevYaz();
+  playNote(hedef, 1.3);
+}
+
+function sonrakiGorev() {
+  LIVE.gorev++;
+  if (LIVE.gorev >= SORU_SAYISI) { dersiBitir(); return; }
+  yeniGorev();
+}
+
+function dersiBitir() {
+  protoTemizle();
+  LIVE.aktif = false;
+  S.quiz.on = false;
+  const puan = LIVE.puan;
+  const gecti = DERS.yeni ? true : puan >= GECME; // revize akış: dersi bitirmek açar, puan yıldızdır
+  if (gecti) dersBitirKaydet(puan);
+
+  $("sonucEtiket").textContent = `DERS ${DERS.no}`;
+  $("sonucPuan").innerHTML = `${puan}<span>/${SORU_SAYISI}</span>`;
+  $("sonucPuan").classList.toggle("kotu", !gecti);
+
+  const yil = $("yildizlar");
+  yil.innerHTML = "";
+  for (let i = 0; i < SORU_SAYISI; i++) {
+    const s = document.createElement("span");
+    s.textContent = "★";
+    if (i < puan) s.className = "dolu";
+    yil.appendChild(s);
+  }
+
+  const sonraki = DERSLER.find((d) => d.no === DERS.no + 1);
+  const btn = $("sonrakiBtn");
+  const atAcik = bitenSayisi() >= BOLUM_BOY;
+  if (gecti) {
+    $("sonucMesaj").textContent = sonraki
+      ? (DERS.yeni && puan < 3
+          ? "Ders tamam! Yıldızlar ilk denemede buldukça artar; istersen tekrar oynayıp yükselt."
+          : "Ders tamam! Bir sonraki adım açıldı.")
+      : DERS.no >= 40
+        ? "İnanılmaz! 40 derslik kursu tamamladın: nota okuyor, ritim tutuyor, akor basıyorsun. Artık kendi şarkını yapma zamanı!"
+        : atAcik
+        ? "Harika! Bölüm tamam. Şarkı Atölyesi açıldı."
+        : DERS.staff
+          ? "Harika! Bu bölümün şimdilik son dersi buydu; sonraki bölüm yakında geliyor. İstersen önceki derslerde yıldızlarını yükselt."
+          : `Harika! Bölüm tamamlandı sayılır; atölye ${BOLUM_BOY}. derste tamamen açılıyor, şimdilik önizleyebilirsin.`;
+    if (sonraki) {
+      btn.href = `?ders=${sonraki.no}`;
+      btn.textContent = `Sonraki: ${sonraki.ad}`;
+    } else {
+      btn.href = "?atolye=1";
+      btn.textContent = atAcik ? "Şarkı Atölyesi'ne geç" : "Şarkı Atölyesi'ni önizle";
+    }
+  } else {
+    $("sonucMesaj").textContent =
+      `Ders için ${GECME} doğru gerekiyor. Tekrar dinle, bu kez olacak.`;
+    btn.href = "index.html";
+    btn.textContent = "Haritaya dön";
+  }
+  $("dersSonuc").hidden = false;
+  if (gecti && !sonraki) {
+    $("sonucNot").hidden = false;
+    $("sonucNot").textContent = "İpucu: Atölyede yazdığın melodi kaydedilir, sonra tekrar açabilirsin.";
+  }
+}
+
+function dersAc() {
+  document.body.classList.add("dersMod");
+  $("site").hidden = true;
+  $("dersEkran").hidden = false;
+  $("dersBaslik").textContent = `Ders ${DERS.no} · ${DERS.ad}`;
+  $("dersGorev").textContent = SERBEST ? "Serbest" : `${SORU_SAYISI} soru`;
+  if (!LIVE.serbest) {
+    LIVE.serbest = SERBEST;
+  }
+  fit();
+  requestAnimationFrame(fit);
+  liveInit();
+
+  if (SERBEST) {
+    $("dersBasla").hidden = true;
+    $("serbestLink").hidden = true;
+    bpDurum();
+    return;
+  }
+
+  $("baslaEtiket").textContent = `DERS ${DERS.no}`;
+  $("baslaBaslik").textContent = DERS.ad;
+  $("baslaAciklama").textContent = DERS.ozet || DERS.alt;
+  if (DERS.yeni) {
+    const lis = document.querySelectorAll("#dersBasla .kurallar li");
+    const metinler = DERS.staff
+      ? ["Üstteki portede yazan notayı klavyede bul", "Çizgileri ve araları sayarak git", "Yanlış yaparsan sorun yok, tekrar denersin"]
+      : DERS.adimlar.some((a) => a.tur === "vur" || a.tur === "ritimyanki")
+        ? ["Büyük halkaya tam kapanışta dokun", "Ritmi dinleyip aynı şekilde dokunarak tekrarla", "Yanlış yaparsan sorun yok, tekrar denersin"]
+        : DERS.adimlar.some((a) => a.tur === "akor")
+          ? ["Akor için gereken tuşların üçüne de bas", "Önce akoru dinle, sonra aynısını kur", "Yanlış yaparsan sorun yok, tekrar denersin"]
+          : ["Önce birlikte bulacağız, ipucu vereceğim", "Sonra dinleyip tek başına bulacaksın", "Yanlış yaparsan sorun yok, tekrar denersin"];
+    lis.forEach((li, i) => { if (metinler[i]) li.textContent = metinler[i]; });
+  }
+  $("serbestLink").href = `?ders=${DERS.no}&serbest=1`;
+  $("dersBasla").hidden = false;
+
+  $("baslaBtn").onclick = () => {
+    sesAc();
+    $("dersBasla").hidden = true;
+    LIVE.aktif = true;
+    LIVE.gorev = 0;
+    LIVE.puan = 0;
+    yeniGorev();
+  };
+  $("sesDeneBtn").onclick = () => {
+    sesAc();
+    [60, 64, 67].forEach((m, i) => setTimeout(() => playNote(m, 0.7, 0.16), i * 170));
+  };
+  $("tekrarBtn").onclick = () => location.reload();
+}
+
+/* ---------------------------------------------------------------- atolye */
+const AT_PALET = [
+  { m: 60, l: "Do" }, { m: 62, l: "Re" }, { m: 64, l: "Mi" }, { m: 65, l: "Fa" },
+  { m: 67, l: "Sol" }, { m: 69, l: "La" }, { m: 71, l: "Si" }, { m: 72, l: "Do ↑" }
+];
+const AT = { adimlar: new Array(16).fill(null), secili: 60, atolyeKuruldu: false };
+let atTimer = 0, atStep = -1;
+
+function atEtiket(m) {
+  const p = AT_PALET.find((x) => x.m === m);
+  return p ? p.l : "";
+}
+
+function atCiz() {
+  for (let i = 0; i < 16; i++) {
+    const b = $(`adim${i}`);
+    if (!b) continue;
+    const m = AT.adimlar[i];
+    b.classList.toggle("dolu", m != null);
+    b.classList.toggle("calan", i === atStep);
+    b.innerHTML = `<span class="say">${i + 1}</span>${m != null ? atEtiket(m) : ""}`;
+  }
+  atRoll();
+}
+
+function atRoll() {
+  const c = $("roll");
+  if (!c) return;
+  const g = c.getContext("2d");
+  const w = c.width, h = c.height;
+  g.clearRect(0, 0, w, h);
+  g.fillStyle = "#080e18"; g.fillRect(0, 0, w, h);
+
+  const rows = 13;             // midi 72..60
+  const top = 10, left = 10;
+  const cw = (w - left * 2) / 16, ch = (h - top * 2) / rows;
+
+  for (let r = 0; r < rows; r++) {
+    g.fillStyle = r % 2 ? "rgba(255,255,255,0.02)" : "rgba(255,255,255,0.045)";
+    g.fillRect(left, top + r * ch, w - left * 2, ch - 1);
+  }
+  if (atStep >= 0) {
+    g.fillStyle = "rgba(255,201,77,0.10)";
+    g.fillRect(left + atStep * cw, top, cw, h - top * 2);
+  }
+  for (let i = 0; i < 16; i++) {
+    const m = AT.adimlar[i];
+    if (m == null) continue;
+    const r = 72 - m;
+    if (r < 0 || r >= rows) continue;
+    g.fillStyle = i === atStep ? "#ffc94d" : "#4cc9f0";
+    const x = left + i * cw + 2, y = top + r * ch + 2;
+    g.beginPath();
+    const rr2 = Math.min(cw - 4, ch - 4) / 2;
+    g.roundRect ? g.roundRect(x, y, cw - 4, ch - 4, Math.min(rr2, 8))
+                : g.rect(x, y, cw - 4, ch - 4);
+    g.fill();
+  }
+  g.strokeStyle = "rgba(255,201,77,0.35)";
+  g.lineWidth = 2;
+  for (let i = 0; i <= 16; i += 4) {
+    g.beginPath();
+    g.moveTo(left + i * cw, top);
+    g.lineTo(left + i * cw, h - top);
+    g.stroke();
+  }
+}
+
+function atDur() {
+  clearTimeout(atTimer);
+  atTimer = 0;
+  atStep = -1;
+  $("calBtn").textContent = "▶ Çal";
+  atCiz();
+}
+
+function atCal() {
+  if (atTimer) { atDur(); return; }
+  ensureAudio();
+  const bpm = +$("bpm").value || 100;
+  const adimMs = 60000 / bpm / 2;
+  let i = 0;
+  $("calBtn").textContent = "■ Durdur";
+  const tick = () => {
+    if (i >= 16) { atDur(); return; }
+    atStep = i;
+    const m = AT.adimlar[i];
+    if (m != null) playNote(m, Math.max(0.16, (adimMs / 1000) * 0.92), 0.15);
+    atCiz();
+    i++;
+    atTimer = setTimeout(tick, adimMs);
+  };
+  tick();
+}
+
+function atKaydet() {
+  const veri = {
+    ad: $("sarkiAd").value.trim() || "Adsız şarkı",
+    adimlar: AT.adimlar,
+    bpm: +$("bpm").value || 100,
+    t: Date.now()
+  };
+  try { localStorage.setItem(AT_KEY, JSON.stringify(veri)); } catch (e) {}
+  toast(`“${veri.ad}” kaydedildi`);
+}
+
+function atKur() {
+  if (AT.atolyeKuruldu) return;
+  AT.atolyeKuruldu = true;
+
+  const palet = $("palet");
+  palet.innerHTML = "";
+  for (const p of AT_PALET) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "pton" + (p.m === AT.secili ? " secili" : "");
+    b.textContent = p.l;
+    b.dataset.midi = String(p.m);
+    b.addEventListener("click", () => {
+      AT.secili = p.m;
+      for (const o of palet.children) o.classList.toggle("secili", +o.dataset.midi === p.m);
+      playNote(p.m, 0.8, 0.14);
+    });
+    palet.appendChild(b);
+  }
+
+  const izgara = $("izgara");
+  izgara.innerHTML = "";
+  for (let i = 0; i < 16; i++) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.id = `adim${i}`;
+    b.className = "adim";
+    b.addEventListener("click", () => {
+      const mevcut = AT.adimlar[i];
+      if (mevcut === AT.secili) AT.adimlar[i] = null;
+      else AT.adimlar[i] = AT.secili;
+      if (AT.adimlar[i] != null) playNote(AT.adimlar[i], 0.7, 0.15);
+      atCiz();
+    });
+    izgara.appendChild(b);
+  }
+
+  try {
+    const kayit = JSON.parse(localStorage.getItem(AT_KEY) || "null");
+    if (kayit && Array.isArray(kayit.adimlar) && kayit.adimlar.length === 16) {
+      AT.adimlar = kayit.adimlar.map((m) => (typeof m === "number" ? m : null));
+      if (kayit.ad) $("sarkiAd").value = kayit.ad;
+      if (kayit.bpm) { $("bpm").value = kayit.bpm; $("bpmDeger").textContent = kayit.bpm; }
+    }
+  } catch (e) {}
+
+  $("bpm").addEventListener("input", () => {
+    $("bpmDeger").textContent = $("bpm").value;
+  });
+  $("calBtn").onclick = atCal;
+  $("silBtn").onclick = () => { atDur(); AT.adimlar = new Array(16).fill(null); atCiz(); };
+  $("kaydetBtn").onclick = atKaydet;
+  $("ornekBtn").onclick = () => {
+    atDur();
+    AT.adimlar = [60, 62, 64, 65, 67, 65, 64, 62, 60, 64, 67, 72, 71, 69, 67, 64];
+    if (!$("sarkiAd").value) $("sarkiAd").value = "Küçük yürüyüş";
+    atCiz();
+    toast("Örnek melodi yüklendi");
+  };
+
+  atCiz();
+}
+
+function atolyeAc() {
+  document.body.classList.add("sayfa");
+  $("site").hidden = false;
+  $("scrAtolye").hidden = false;
+  $("atBadge").hidden = bitenSayisi() >= BOLUM_BOY;
+  atKur();
+}
+
+/* ------------------------------------------------------------------ canli mod */
+let raf = 0, start = 0;
+function loop(ts) {
+  if (!start) start = ts;
+  tNow = ts - start;
+  draw();
+  raf = requestAnimationFrame(loop);
+}
+
+function liveInit() {
+  S.phase = "serbest";
+  S.phaseT0 = 0;
+
+  cv.addEventListener("pointerdown", (ev) => {
+    const r = cv.getBoundingClientRect();
+    const x = (ev.clientX - r.left) * (W / r.width);
+    const y = (ev.clientY - r.top) * (H / r.height);
+
+    // quiz kartindaki hoparlor: hedef notayi (kıyaslamada çifti) tekrar dinle
+    if (S.quiz.on && x > PAD && x < PAD + 150 && y > 982 && y < 1118) {
+      if (protoAktif() && LIVE.proto && LIVE.proto.tur === "karsilastir") protoDiziCal();
+      else if (protoAktif() && LIVE.proto && LIVE.proto.adim && LIVE.proto.adim.ref != null) {
+        const ad = LIVE.proto.adim; playNote(ad.ref, 0.95, 0.15); setTimeout(() => { if (LIVE.proto && LIVE.proto.adim === ad) playNote(S.quiz.target, 1.1); }, 950);
+      }
+      else playNote(S.quiz.target, 1.2);
+      return;
+    }
+
+    // revize akış: "Tekrar dinle" hapları + ritim dokunma alanı (klavye dışı; keyAt öncesi bakılmalı)
+    if (protoAktif() && LIVE.aktif && LIVE.proto) {
+      const tur = LIVE.proto.tur;
+      const kutuIci = (k) => x >= k.x && x <= k.x + k.w && y >= k.y && y <= k.y + k.h;
+      if ((tur === "vur" || tur === "ritimyanki") && kutuIci(TAP_KUTU)) {
+        protoTapla();
+        return;
+      }
+      if ((tur === "yanki" && DERS.staff && kutuIci(STAFF_REPLAY_KUTU)) ||
+          (["yanki", "duy", "karsilastir", "akor", "ritimyanki"].includes(tur) && !DERS.staff && kutuIci(REPLAY_KUTU))) {
+        if (tur === "duy") {
+          const ad = LIVE.proto.adim;
+          if (ad && ad.ref != null) { playNote(ad.ref, 0.95, 0.15); setTimeout(() => { if (LIVE.proto && LIVE.proto.adim === ad) playNote(S.quiz.target, 1.1); }, 950); }
+          else playNote(S.quiz.target, 1.2);
+        }
+        else if (tur === "ritimyanki") protoRitimCal();
+        else if (tur === "akor") protoAkorCal();
+        else protoDiziCal();
+        return;
+      }
+    }
+
+    const midi = keyAt(x, y);
+    if (midi == null) return;
+    tusBas(midi);
+  });
+
+  // tus basisi: dokunma ve MIDI ayni yolu kullanir (MIDI modulune __tusBas ile acilir)
+  function tusBas(midi, hiz) {
+    const t = tNow;
+
+    if (LIVE.aktif) {
+      // revize akış: yankı adımında dizi sırayla çalınır
+      if (protoAktif() && LIVE.proto && LIVE.proto.tur === "yanki") {
+        if (LIVE.gecis) return;
+        press(midi, t); playNote(midi, 0.7, 0.14);
+        if (DERS.notalar && !DERS.notalar.includes(midi)) { draw(); return; }
+        if (midi === LIVE.proto.dizi[LIVE.proto.index]) {
+          LIVE.proto.index++; LIVE.proto.feedback = "dogru";
+          if (LIVE.proto.index >= LIVE.proto.dizi.length) {
+            protoTemizle();
+            if (!LIVE.denendi) LIVE.puan++;
+            LIVE.gecis = true; playCorrect(); gorevYaz();
+            setTimeout(sonrakiGorev, 1100);
+          }
+        } else {
+          LIVE.denendi = true; LIVE.proto.index = 0; LIVE.proto.feedback = "yanlis"; playWrong();
+        }
+        draw();
+        return;
+      }
+      // revize akış: akor adımında dizideki tuşların hepsine bas (sıra serbest)
+      if (protoAktif() && LIVE.proto && LIVE.proto.tur === "akor") {
+        if (LIVE.gecis) return;
+        press(midi, t); playNote(midi, 0.8, 0.14);
+        if (LIVE.proto.dizi.includes(midi)) {
+          if (!LIVE.proto.bulunan.includes(midi)) LIVE.proto.bulunan.push(midi);
+          LIVE.proto.feedback = "";
+          if (LIVE.proto.bulunan.length >= LIVE.proto.dizi.length) {
+            LIVE.proto.feedback = "dogru";
+            protoBitir();
+          }
+        } else if (DERS.notalar && DERS.notalar.includes(midi)) {
+          LIVE.denendi = true; LIVE.proto.feedback = "yanlis"; playWrong();
+        }
+        draw();
+        return;
+      }
+      if (!S.quiz.on || LIVE.gecis || S.quiz.result === "dogru") return;
+      if (S.quiz.wrong.includes(midi)) { playNote(midi, 0.5, 0.1); return; }
+      // revize akış: ders dışı (silik) tuşa basmak yıldız kaybettirmez, sadece ses verir
+      if (protoAktif() && !S.quiz.options.includes(midi)) { press(midi, t); playNote(midi, 0.5, 0.08); draw(); return; }
+      if (midi !== S.quiz.target) LIVE.denendi = true;
+      answer(midi, t);
+      playNote(midi, 0.7, 0.14);
+      if (S.quiz.result === "dogru") {
+        if (!LIVE.denendi) LIVE.puan++;
+        LIVE.gecis = true;
+        gorevYaz();
+        setTimeout(sonrakiGorev, 1000);
+      }
+      draw();
+      return;
+    }
+
+    if (S.quiz.on) { answer(midi, t); playNote(midi, 0.7, 0.14); }
+    else { press(midi, t); playNote(midi, 1.1, hiz == null ? 0.16 : 0.05 + hiz * 0.18); }
+    draw();
+  }
+  window.__tusBas = tusBas;
+  cv.addEventListener("pointerup", (ev) => {
+    const r = cv.getBoundingClientRect();
+    const x = (ev.clientX - r.left) * (W / r.width);
+    const midi = keyAt(x, (ev.clientY - r.top) * (H / r.height));
+    if (midi != null) release(midi);
+  });
+
+  // serbest modda cift dokunma quiz baslatir
+  cv.addEventListener("dblclick", () => {
+    if (LIVE.aktif || LIVE.serbest) return;
+    const pool = WHITES.map((w) => w.midi);
+    const target = pool[Math.floor(Math.random() * pool.length)];
+    const opts = new Set([target]);
+    while (opts.size < 4) opts.add(pool[Math.floor(Math.random() * pool.length)]);
+    startQuiz(tNow, target, [...opts]);
+    playNote(target, 1.2);
+  });
+
+  requestAnimationFrame(loop);
+}
+
+/* ------------------------------------------------------------------ MIDI klavye */
+let midiBagli = false, midiSonNota = "";
+function midiYaz(metin, bagli) {
+  const kutu = $("midiDurum"), el = $("midiMetin");
+  if (!kutu || !el) return;
+  el.textContent = metin;
+  kutu.classList.toggle("bagli", !!bagli);
+  // baglantı varken goster: baglanti arka planda sessizce surer
+  kutu.hidden = !!bagli;
+}
+function midiNotaAdi(m) {
+  const adlar = ["Do", "Do#", "Re", "Re#", "Mi", "Fa", "Fa#", "Sol", "Sol#", "La", "La#", "Si"];
+  return adlar[m % 12] + (Math.floor(m / 12) - 1);
+}
+function midiMesaj(ev) {
+  const veri = ev.data;
+  if (!veri || veri.length < 3) return;
+  const komut = veri[0] & 0xf0, nota = veri[1], hiz = veri[2];
+  if (komut === 0x90 && hiz > 0) midiNotaBas(nota, hiz / 127);
+  else if (komut === 0x80 || (komut === 0x90 && hiz === 0)) release(nota);
+}
+function midiNotaBas(nota, hiz) {
+  ensureAudio();
+  midiSonNota = midiNotaAdi(nota);
+  if (midiBagli) midiYaz("MIDI bağlı: son nota " + midiSonNota, true);
+  if (!window.__tusBas) return;
+  // ritim derslerinde dokunma alani yerine herhangi bir tus vurus sayilir
+  if (protoAktif() && LIVE.aktif && LIVE.proto &&
+      (LIVE.proto.tur === "vur" || LIVE.proto.tur === "ritimyanki")) {
+    press(nota, tNow); playNote(nota, 0.5, 0.06 + hiz * 0.12); protoTapla(); draw(); return;
+  }
+  window.__tusBas(nota, hiz);
+}
+async function midiBaslat() {
+  if (KAYIT) return;
+  if (!navigator.requestMIDIAccess) {
+    midiYaz("MIDI: bu tarayıcı desteklemiyor (iPad/Safari desteklemez; Android Chrome ve bilgisayar tarayıcıları kullanır)");
+    return;
+  }
+  let erisim;
+  try { erisim = await navigator.requestMIDIAccess({ sysex: false }); }
+  catch (e) { midiYaz("MIDI izni verilmedi"); return; }
+  const yenile = () => {
+    const adlar = [];
+    erisim.inputs.forEach((giris) => {
+      giris.onmidimessage = midiMesaj;
+      if (giris.name) adlar.push(giris.name);
+    });
+    midiBagli = adlar.length > 0;
+    if (midiBagli) {
+      // bildirim yok: baglanti arka planda calismaya devam eder
+      midiYaz("MIDI bağlı: " + adlar.join(", ") + (midiSonNota ? " · son nota " + midiSonNota : ""), true);
+    } else {
+      midiYaz("MIDI klavye bekleniyor — USB/Bluetooth klavyeyi takıp bir tuşa bas");
+    }
+  };
+  erisim.onstatechange = yenile;
+  yenile();
+}
+
+/* ------------------------------------------------------------------ büyük piyano (serbest mod, yatay ekran) */
+/* Serbest modda ekran yataysa ortaya 3 oktavlık (C3–C6) DOM piyano çıkar;
+   üstteki boşlukta sol anahtarlı canlı porte akar: çalınan nota sağdan girer,
+   sola kayar, bırakılınca solar. Dokunma ve MIDI aynı press/release yolunu
+   kullandığı için tuş vurgusu + porte kaydı ikisinde de çalışır. */
+const BP = { alt: 48, ust: 84, notalar: [], tuslar: {}, kurulu: false, dongu: false };
+function bpKayit(midi, t) {
+  if (!LIVE.serbest || LIVE.aktif || KAYIT) return;
+  BP.notalar.push({ midi, t0: t, t1: null });
+  while (BP.notalar.length > 60) BP.notalar.shift();
+  const tus = BP.tuslar[midi];
+  if (tus) tus.classList.add("basili");
+  const nm = nameOf(midi);
+  const notaEl = $("bpNota"), bilgiEl = $("bpBilgi");
+  if (notaEl) notaEl.textContent = nm.sol + nm.oct;
+  if (bilgiEl) bilgiEl.innerHTML = `${nm.sol} · ${Math.round(freqOf(midi))} Hz <span>canlı portede — çalmaya devam et</span>`;
+}
+function bpBirakGorsel(midi) {
+  const el = BP.tuslar[midi];
+  if (el) el.classList.remove("basili");
+  for (let i = BP.notalar.length - 1; i >= 0; i--) {
+    if (BP.notalar[i].midi === midi && BP.notalar[i].t1 == null) { BP.notalar[i].t1 = tNow; break; }
+  }
+}
+function bpNotaBas(midi, hiz) {
+  const nm = nameOf(midi);
+  const notaEl = $("bpNota"), bilgiEl = $("bpBilgi");
+  if (notaEl) notaEl.textContent = nm.sol + nm.oct;
+  if (bilgiEl) bilgiEl.innerHTML = `${nm.sol} · ${Math.round(freqOf(midi))} Hz <span>canlı portede — çalmaya devam et</span>`;
+  if (window.__tusBas) window.__tusBas(midi, hiz == null ? 0.85 : hiz);
+  else { press(midi, tNow); playNote(midi, 1.2, 0.16); }
+}
+function bpNotaBirak(midi) { release(midi); }
+function bpKur() {
+  if (BP.kurulu) return;
+  BP.kurulu = true;
+  const kutu = $("bpKlavye");
+  if (!kutu) return;
+  const beyalar = [];
+  for (let m = BP.alt; m <= BP.ust; m++) if (!nameOf(m).letter.includes("#")) beyalar.push(m);
+  const genislik = 100 / beyalar.length;
+  beyalar.forEach((m) => {
+    const d = document.createElement("div");
+    d.className = "bpBeyaz";
+    d.dataset.midi = m;
+    if (m % 12 === 0) d.textContent = nameOf(m).sol + nameOf(m).oct;
+    kutu.appendChild(d);
+    BP.tuslar[m] = d;
+  });
+  for (let m = BP.alt; m <= BP.ust; m++) {
+    if (!nameOf(m).letter.includes("#")) continue;
+    const onceki = beyalar.indexOf(m - 1);
+    const d = document.createElement("div");
+    d.className = "bpSiyah";
+    d.dataset.midi = m;
+    d.style.left = ((onceki + 1) * genislik) + "%";
+    d.style.width = (genislik * 0.62) + "%";
+    kutu.appendChild(d);
+    BP.tuslar[m] = d;
+  }
+  const parmak = new Map();
+  const tusBul = (e) => {
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const t = el && el.closest ? el.closest("[data-midi]") : null;
+    return t ? +t.dataset.midi : null;
+  };
+  kutu.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    sesAc();
+    try { kutu.setPointerCapture(e.pointerId); } catch (err) {}
+    const m = tusBul(e);
+    if (m == null) return;
+    parmak.set(e.pointerId, m);
+    bpNotaBas(m, e.pressure || 0.85);
+  });
+  kutu.addEventListener("pointermove", (e) => {
+    if (!parmak.has(e.pointerId)) return;
+    const m = tusBul(e), eski = parmak.get(e.pointerId);
+    if (m == null || m === eski) return;
+    bpNotaBirak(eski);
+    parmak.set(e.pointerId, m);
+    bpNotaBas(m, e.pressure || 0.85);
+  });
+  const birak = (e) => {
+    const eski = parmak.get(e.pointerId);
+    if (eski != null) { bpNotaBirak(eski); parmak.delete(e.pointerId); }
+  };
+  kutu.addEventListener("pointerup", birak);
+  kutu.addEventListener("pointercancel", birak);
+}
+function bpDurum() {
+  const el = $("buyukPiyano");
+  if (!el) return;
+  const goster = !KAYIT && LIVE.serbest && !LIVE.aktif &&
+    window.innerWidth > window.innerHeight && window.innerWidth >= 560;
+  el.hidden = !goster;
+  if (goster) {
+    // Piyano viewport'a sabit; üstteki ders çubuğunun altından başlasın ki
+    // "Serbest çal / nota" başlığı çubuğun altında kesilmesin (z-index: bar 50 > piyano 45).
+    const vv = window.visualViewport;
+    const bar = $("dersBar");
+    const ust = bar ? Math.max(0, Math.round(bar.getBoundingClientRect().bottom)) : 0;
+    const vh = vv ? vv.height : window.innerHeight;
+    el.style.top = ust + "px";
+    el.style.left = "0px";
+    el.style.right = "auto";
+    el.style.bottom = "auto";
+    el.style.width = (vv ? vv.width : window.innerWidth) + "px";
+    el.style.height = Math.max(0, vh - ust) + "px";
+    bpKur(); bpDonguBaslat();
+  }
+}
+function bpDonguBaslat() {
+  if (BP.dongu) return;
+  BP.dongu = true;
+  const dongu = () => {
+    const el = $("buyukPiyano");
+    if (!el || el.hidden) { BP.dongu = false; return; }
+    bpPorteCiz();
+    requestAnimationFrame(dongu);
+  };
+  requestAnimationFrame(dongu);
+}
+function bpPorteCiz() {
+  const cv2 = $("bpPorte");
+  if (!cv2) return;
+  const w = cv2.clientWidth, h = cv2.clientHeight;
+  if (!w || !h) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (cv2.width !== Math.round(w * dpr) || cv2.height !== Math.round(h * dpr)) {
+    cv2.width = Math.round(w * dpr);
+    cv2.height = Math.round(h * dpr);
+  }
+  const g = cv2.getContext("2d");
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, w, h);
+  const bosluk = h * 0.085;          // çizgiler arası mesafe
+  const altY = h * 0.56;             // en alt çizgi (Mi4)
+  const solX = Math.max(86, bosluk * 5.2), sagX = w - 30;
+  const hizPx = Math.max(120, w * 0.14);   // px/sn, notalar sağdan sola akar
+  const yOf = (midi) => altY - (staffStep(midi) - 30) * (bosluk / 2);
+
+  // akan saniye ızgarası
+  g.strokeStyle = "rgba(255,255,255,0.05)";
+  g.lineWidth = 1;
+  const simdi = tNow / 1000;
+  for (let s = Math.floor(simdi) - 12; s <= simdi; s++) {
+    const x = sagX - (simdi - s) * hizPx;
+    if (x < 10 || x > w - 4) continue;
+    g.beginPath(); g.moveTo(x, 6); g.lineTo(x, h - 6); g.stroke();
+  }
+
+  // porte çizgileri
+  g.strokeStyle = "rgba(255,255,255,0.30)";
+  g.lineWidth = 1.4;
+  for (let i = 0; i < 5; i++) {
+    const y = altY - i * bosluk;
+    g.beginPath(); g.moveTo(10, y); g.lineTo(w - 10, y); g.stroke();
+  }
+
+  // sol anahtarı
+  g.fillStyle = "rgba(255,255,255,0.65)";
+  g.font = `${bosluk * 4.4}px 'Segoe UI Symbol','Segoe UI',serif`;
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillText("\uD834\uDD1E", solX * 0.5, altY - 2 * bosluk + bosluk * 0.35);
+
+  // çalınan notalar
+  BP.notalar = BP.notalar.filter((n) => (tNow - n.t0) < 6500);
+  for (const n of BP.notalar) {
+    const yas = (tNow - n.t0) / 1000;
+    const x = sagX - yas * hizPx;
+    if (x < solX + 24) continue;
+    const y = yOf(n.midi), step = staffStep(n.midi);
+    const basili = n.t1 == null;
+    const alfa = basili ? 1 : Math.max(0.18, 1 - ((tNow - n.t1) / 1000) * 0.55);
+    const col = basili ? "#ffc94d" : "#dfe9f5";
+    g.globalAlpha = alfa;
+    // defter çizgileri
+    g.strokeStyle = "rgba(255,255,255,0.4)";
+    g.lineWidth = 1.4;
+    if (step <= 28) for (let s = 28; s >= step; s -= 2) {
+      const ly = altY - (s - 30) * (bosluk / 2);
+      g.beginPath(); g.moveTo(x - bosluk * 0.62, ly); g.lineTo(x + bosluk * 0.62, ly); g.stroke();
+    }
+    if (step >= 40) for (let s = 40; s <= step; s += 2) {
+      const ly = altY - (s - 30) * (bosluk / 2);
+      g.beginPath(); g.moveTo(x - bosluk * 0.62, ly); g.lineTo(x + bosluk * 0.62, ly); g.stroke();
+    }
+    // diyez işareti
+    if (nameOf(n.midi).letter.includes("#")) {
+      g.fillStyle = "#ffc94d";
+      g.font = `700 ${bosluk * 1.15}px sans-serif`;
+      g.fillText("\u266F", x - bosluk * 0.9, y);
+    }
+    // nota kafası
+    g.save();
+    g.translate(x, y);
+    g.rotate(-0.32);
+    g.beginPath();
+    g.ellipse(0, 0, bosluk * 0.52, bosluk * 0.37, 0, 0, 7);
+    g.fillStyle = col;
+    g.fill();
+    g.restore();
+    // sap: orta çizginin altı yukarı, üstü aşağı
+    g.strokeStyle = col;
+    g.lineWidth = Math.max(2, bosluk * 0.12);
+    g.beginPath();
+    if (step < 34) { g.moveTo(x + bosluk * 0.46, y); g.lineTo(x + bosluk * 0.46, y - bosluk * 3.1); }
+    else { g.moveTo(x - bosluk * 0.46, y); g.lineTo(x - bosluk * 0.46, y + bosluk * 3.1); }
+    g.stroke();
+    g.globalAlpha = 1;
+  }
+
+  if (!BP.notalar.length) {
+    g.fillStyle = "rgba(143,160,184,0.85)";
+    g.font = `600 ${Math.max(13, bosluk * 0.55)}px sans-serif`;
+    g.fillText("Bir tuşa bas — notan burada belirsin", (solX + w) / 2, altY - 2 * bosluk);
+  }
+}
+
+/* ------------------------------------------------------------------ baslat */
+function fit() {
+  const sahne = document.getElementById("dersSahne");
+  const dersAcik = sahne && !document.getElementById("dersEkran").hidden;
+  const aw = dersAcik && sahne.clientWidth ? sahne.clientWidth : window.innerWidth;
+  const ah = dersAcik && sahne.clientHeight ? sahne.clientHeight : window.innerHeight;
+  const s = Math.min(aw / W, ah / H);
+  cv.style.width = (W * s) + "px";
+  cv.style.height = (H * s) + "px";
+}
+window.addEventListener("resize", fit);
+window.addEventListener("resize", bpDurum);
+window.addEventListener("orientationchange", bpDurum);
+if (window.visualViewport) window.visualViewport.addEventListener("resize", bpDurum);
+
+async function boot() {
+  fit();
+
+  if (KAYIT) {
+    document.body.classList.add("kayit");
+    $("site").hidden = true;
+    $("dersEkran").hidden = false;
+    fit();
+    const res = await fetch(`timeline_ders${DERS.no}.json`);
+    TL = await res.json();
+    window.__seek(0);
+    window.__ready = true;
+    return;
+  }
+
+  window.__ready = true;
+  midiBaslat();
+  document.addEventListener("pointerdown", sesAc, { capture: true });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && audio && audio.state === "suspended") audio.resume();
+  });
+
+  if (SIFIR) { dersAc(); return; }
+  if (QS.get("atolye") === "1") { atolyeAc(); return; }
+  if (QS.has("ders")) { dersAc(); return; }
+  haritaAc();
+}
+boot();
+</script>
+<script>
+  // PWA: çevrimdışı kullanım (kayıt/demo modunda kapat)
+  if ("serviceWorker" in navigator && !new URLSearchParams(location.search).has("demo")) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
