@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="notavakya">
-<meta name="description" content="notavakya — sıfırdan başlayanlar için kulakla müzik öğrenme uygulaması: 40 ders, portede okuma, ritim ve akorlar.">
+<meta name="description" content="notavakya — sıfırdan başlayanlar için kulakla müzik öğrenme uygulaması: 80 ders, portede okuma, ritim ve akorlar.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1220'/%3E%3Cpath d='M13 22V8l9-2v13' stroke='%23ffc94d' stroke-width='2.4' fill='none' stroke-linejoin='round'/%3E%3Ccircle cx='10.5' cy='22.5' r='3' fill='%234cc9f0'/%3E%3Ccircle cx='19.5' cy='19.5' r='3' fill='%23ffc94d'/%3E%3C/svg%3E">
 <style>
   :root{
@@ -983,6 +983,446 @@ const DERSLER = [
       { tur: "yanki", dizi: [64, 64, 65, 67, 67, 65, 64, 62], baslik: "Neşeli Melodi", alt: "Dinle, sonra aynısını çal" },
       { tur: "akor", dizi: [65, 69, 72], baslik: "Final akoru: Fa", alt: "Kursu akorla kapat" },
     ] },
+  { no: 41, ad: "Sol el: bas Do", anahtar: "isim", sonraki: "Sol el notaları", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Sol el bası bulur",
+    ozet: "Sağ el melodiyi, sol el bası taşır. Bugün sol elin evi: düşük Do.",
+    adimlar: [
+      { tur: "duy", midi: 60, baslik: "Bas Do'yu duy", alt: "En kalın ses — sol elin evi" },
+      { tur: "bul", midi: 60, etiket: "Sol el Do'sunu bul", ipucu: "En soldaki Do" },
+      { tur: "duy", midi: 60, ref: 67, baslik: "Bas mı ince mi?", alt: "Bu Do daha kalın" },
+      { tur: "yanki", dizi: [60, 64, 67, 64], baslik: "Sol el deseni", alt: "Bas Do'dan başla" },
+      { tur: "yanki", dizi: [60, 60, 67, 60], baslik: "Bas-ust-bas", alt: "Sol el gibi düşün: bas, bas, üst, bas" },
+    ] },
+  { no: 42, ad: "Sol el: Do-Sol", anahtar: "isim", sonraki: "Sol el yürüyüşü", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "İki bas nota",
+    ozet: "Sol elin en çok kullandığı ikili: Do ve Sol.",
+    adimlar: [
+      { tur: "duy", midi: 67, baslik: "Sol'u duy", alt: "Basın ortağı" },
+      { tur: "duy", midi: 60, baslik: "Do'yu duy", alt: "Eve dön" },
+      { tur: "oku", midi: 60, baslik: "Portede bas Do", ipucu: "Alttaki çizginin altı" },
+      { tur: "yanki", dizi: [60, 67, 60, 67], baslik: "Do-Sol gidip gel", alt: "Sol el sallantısı" },
+      { tur: "yanki", dizi: [60, 67, 65, 67, 60], baslik: "Bas yürüyüş", alt: "Sol elde kal" },
+    ] },
+  { no: 43, ad: "Sol el yürüyüşü", anahtar: "isim", sonraki: "İki el hazır", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Bas çizgisi",
+    ozet: "Basit bir bas çizgisi çal — şarkının temeli bu.",
+    adimlar: [
+      { tur: "oku", midi: 60, baslik: "Do'yu oku", ipucu: "Bas Do" },
+      { tur: "oku", midi: 65, baslik: "Fa'yı oku", ipucu: "Bir basamak yukarı" },
+      { tur: "yanki", dizi: [60, 65, 67, 65], baslik: "Bas çizgisi 1", alt: "Sakin ve düzenli" },
+      { tur: "yanki", dizi: [60, 62, 64, 65, 64, 62], baslik: "Bas çizgisi 2", alt: "Yukarı çık, geri in" },
+      { tur: "yanki", dizi: [60, 67, 60, 67, 65, 62, 60], baslik: "Küçük eşlik", alt: "Sol el gibi taşı" },
+    ] },
+  { no: 44, ad: "Çağrı-cevap", anahtar: "isim", sonraki: "Soru ve yanıt", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Müzik konuşması",
+    ozet: "Bir cümle ben çalarım, sen başka bir cümleyle cevap verirsin gibi düşün.",
+    adimlar: [
+      { tur: "yanki", dizi: [60, 62, 64, 65], baslik: "Çağrı", alt: "Önce bunu öğren" },
+      { tur: "yanki", dizi: [67, 65, 64, 60], baslik: "Cevap", alt: "Şimdi cevap gibi inen cümle" },
+      { tur: "yanki", dizi: [64, 65, 67, 72], baslik: "Uzun çağrı", alt: "Yukarı çıkan soru" },
+      { tur: "yanki", dizi: [72, 67, 65, 64], baslik: "Uzun cevap", alt: "Aşağı inen yanıt" },
+      { tur: "yanki", dizi: [60, 64, 67, 64, 60, 62, 60], baslik: "Tam konuşma", alt: "Soru ve cevap bir arada" },
+    ] },
+  { no: 45, ad: "İki ses birden", anahtar: "akor", sonraki: "İki notalık akor", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "İkili ses",
+    ozet: "Tam akor değil, iki nota birlikte. Daha kolay, hâlâ zengin.",
+    adimlar: [
+      { tur: "akor", dizi: [60, 64], baslik: "Do + Mi", alt: "İki tuşa birlikte bas" },
+      { tur: "akor", dizi: [60, 67], baslik: "Do + Sol", alt: "Boşluklu ikili" },
+      { tur: "akor", dizi: [65, 69], baslik: "Fa + La", alt: "Yeni ikili" },
+      { tur: "yanki", dizi: [60, 64, 67, 64], baslik: "Tek tek sonra", alt: "Önce melodiyi duy" },
+      { tur: "akor", dizi: [67, 71], baslik: "Sol + Si", alt: "Son ikili" },
+    ] },
+  { no: 46, ad: "Eşlik kalıbı", anahtar: "ritim", sonraki: "Bas-ust-ust", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Eşlik hissi",
+    ozet: "Popüler bir eşlik: bas, üst, üst, bas, üst, üst.",
+    adimlar: [
+      { tur: "ritimyanki", desen: [0, 2, 4, 6], bpm: 75, baslik: "Bas vuruşları", alt: "Sadece basları hisset" },
+      { tur: "ritimyanki", desen: [0, 1, 2, 3, 4, 5], bpm: 75, baslik: "Bas-ust-ust", alt: "Altı vuruşluk kalıp" },
+      { tur: "yanki", dizi: [60, 67, 67, 60, 67, 67], baslik: "Notalı eşlik", alt: "Aynı kalıbı notayla" },
+      { tur: "yanki", dizi: [65, 72, 72, 65, 72, 72], baslik: "Fa üzerinde eşlik", alt: "Aynı kalıp, başka nota" },
+      { tur: "yanki", dizi: [60, 67, 67, 60, 67, 67, 60], baslik: "Eşlik cümlesi", alt: "Kalıbı bitir" },
+    ] },
+  { no: 47, ad: "Büyük atlayış", anahtar: "isim", sonraki: "Geniş aralık", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Uzak notalar",
+    ozet: "Yakın komşuları öğrendin; şimdi uzak atlayışları dene.",
+    adimlar: [
+      { tur: "duy", midi: 72, ref: 60, baslik: "Oktav farkı", alt: "Aynı isim, çok farklı yükseklik" },
+      { tur: "oku", midi: 72, baslik: "İnce Do'yu oku", alt: "Portede yukarıda" },
+      { tur: "yanki", dizi: [60, 72, 60], baslik: "Zıpla-dön", alt: "Aşağı-yukarı-aşağı" },
+      { tur: "yanki", dizi: [60, 67, 72, 67, 60], baslik: "Dağ", alt: "Çık ve in" },
+      { tur: "yanki", dizi: [60, 72, 67, 65, 60], baslik: "Büyük iniş", alt: "Tepeden aşağı kay" },
+    ] },
+  { no: 48, ad: "Melodi + bas", anahtar: "isim", sonraki: "İki katman", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Melodi ve temel",
+    ozet: "Önce bası duy, sonra melodiyi. İkisi birlikte şarkı eder.",
+    adimlar: [
+      { tur: "duy", midi: 60, baslik: "Temeli duy", alt: "Bas nota zemini kurar" },
+      { tur: "yanki", dizi: [60, 60, 65, 67], baslik: "Bas hattı", alt: "Zemini çal" },
+      { tur: "yanki", dizi: [72, 71, 69, 67], baslik: "Melodi", alt: "Üstte şarkı" },
+      { tur: "akor", dizi: [60, 67], baslik: "Temel ikili", alt: "Bas + üst birlikte" },
+      { tur: "yanki", dizi: [67, 69, 71, 72, 71, 69, 67, 60], baslik: "Melodi yolculuğu", alt: "Uzun ama sen yaparsın" },
+    ] },
+  { no: 49, ad: "Hız değişimi", anahtar: "ritim", sonraki: "Yavaş ve hızlı", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Tempo duygusu",
+    ozet: "Aynı melodi yavaşken başka, hızlıyken başka hissettirir.",
+    adimlar: [
+      { tur: "ritimyanki", desen: [0, 2, 4, 6], bpm: 60, baslik: "Yavaş ritim", alt: "Sakin, nefes al" },
+      { tur: "ritimyanki", desen: [0, 2, 4, 6], bpm: 110, baslik: "Hızlı ritim", alt: "Aynı desen, daha canlı" },
+      { tur: "yanki", dizi: [60, 62, 64, 65, 67], baslik: "Yavaş merdiven", alt: "Acele etme" },
+      { tur: "yanki", dizi: [67, 65, 64, 62, 60], baslik: "İniş", alt: "Düzenli kal" },
+      { tur: "ritimyanki", desen: [0, 1, 2, 4, 5, 6], bpm: 95, baslik: "Karışık ritim", alt: "Yavaş-hızlı karışık his" },
+    ] },
+  { no: 50, ad: "Bölüm 5 finali", anahtar: "isim", sonraki: "Sol el + eşlik özeti", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Bölüm 5 bitti",
+    ozet: "Bas, eşlik, çağrı-cevap ve hız — hepsi bir arada.",
+    adimlar: [
+      { tur: "duy", midi: 60, baslik: "Bas Do", alt: "Sol elin evi" },
+      { tur: "yanki", dizi: [60, 67, 60, 67], baslik: "Bas eşlik", alt: "Do-Sol sallantısı" },
+      { tur: "akor", dizi: [60, 64, 67], baslik: "Do akoru", alt: "Temel + melodi" },
+      { tur: "yanki", dizi: [72, 71, 69, 67, 65, 64, 62, 60], baslik: "Uzun iniş", alt: "Tepeden eve" },
+      { tur: "ritimyanki", desen: [0, 1, 2, 3, 5, 6], bpm: 90, baslik: "Final ritmi", alt: "Bölüm 5'i ritimle kapat" },
+    ] },
+  { no: 51, ad: "Üçlü aralık", anahtar: "isim", sonraki: "Do-Mi arası", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Üçlü his",
+    ozet: "Do'dan Mi'ye atlamak bir 'üçlü' aralık. Mutlu bir his verir.",
+    adimlar: [
+      { tur: "duy", midi: 64, baslik: "Mi'yi duy", alt: "Do'nun üçlü arkadaşı" },
+      { tur: "duy", midi: 64, ref: 60, baslik: "Do mu Mi mi?", alt: "Mi daha parlak" },
+      { tur: "yanki", dizi: [60, 64, 60, 64], baslik: "Do-Mi zıpla", alt: "Üçlü aralık" },
+      { tur: "yanki", dizi: [60, 64, 67, 64, 60], baslik: "Üçlü merdiven", alt: "Çık ve dön" },
+      { tur: "oku", midi: 64, baslik: "Mi'yi oku", alt: "Portede bul" },
+    ] },
+  { no: 52, ad: "Beşli aralık", anahtar: "isim", sonraki: "Do-Sol arası", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Güçlü beşli",
+    ozet: "Do-Sol aralığı güçlü ve temiz duyulur. Pek çok şarkıda var.",
+    adimlar: [
+      { tur: "duy", midi: 67, baslik: "Sol'u duy", alt: "Do'nun güçlü arkadaşı" },
+      { tur: "duy", midi: 67, ref: 64, baslik: "Mi mi Sol mu?", alt: "Sol daha geniş" },
+      { tur: "yanki", dizi: [60, 67, 60, 67], baslik: "Do-Sol güçlü", alt: "Beşli atlayış" },
+      { tur: "yanki", dizi: [67, 72, 67, 60], baslik: "Sol'dan zıpla", alt: "Yukarı ve aşağı" },
+      { tur: "akor", dizi: [60, 67], baslik: "Do+Sol birlikte", alt: "Güçlü ikili" },
+    ] },
+  { no: 53, ad: "Aralıkları tanı", anahtar: "isim", sonraki: "Hangi aralık?", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Kulak eğitimi",
+    ozet: "Yakın mı uzak mı? Küçük mü büyük mü atlayış?",
+    adimlar: [
+      { tur: "duy", midi: 62, ref: 60, baslik: "Yakın atlayış", alt: "Sadece bir adım" },
+      { tur: "duy", midi: 67, ref: 60, baslik: "Uzak atlayış", alt: "Beş adım" },
+      { tur: "yanki", dizi: [60, 62, 60, 64, 60, 67], baslik: "Artan aralıklar", alt: "Atlayışlar büyüyor" },
+      { tur: "yanki", dizi: [72, 67, 72, 64, 72, 60], baslik: "Aşağı atlayışlar", alt: "Aşağıda da aynı" },
+      { tur: "oku", midi: 67, baslik: "Sol'u oku", alt: "Beşliyi portede gör" },
+    ] },
+  { no: 54, ad: "Majör his", anahtar: "isim", sonraki: "Parlak melodi", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Mutlu ses",
+    ozet: "Do-Mi-Sol üçlüsü parlak ve mutlu hissettirir. Buna majör his denir.",
+    adimlar: [
+      { tur: "akor", dizi: [60, 64, 67], baslik: "Do majör akor", alt: "Parlak üçlü" },
+      { tur: "yanki", dizi: [60, 64, 67, 72], baslik: "Parlak çıkış", alt: "Yukarı doğru mutlu" },
+      { tur: "yanki", dizi: [72, 67, 64, 60], baslik: "Parlak iniş", alt: "Aynı notalar, geri" },
+      { tur: "yanki", dizi: [60, 62, 64, 65, 67, 64, 60], baslik: "Mutlu melodi", alt: "Do majör içinde gez" },
+      { tur: "akor", dizi: [60, 64, 67], baslik: "Tekrar duy", alt: "Majör hissi hatırla" },
+    ] },
+  { no: 55, ad: "Minör his", anahtar: "isim", sonraki: "Hüzünlü melodi", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Farklı renk",
+    ozet: "Aynı notalarla daha hüzünlü bir hava da kurabiliriz. Dinle farkı.",
+    adimlar: [
+      { tur: "duy", midi: 69, baslik: "La'yı duy", alt: "Daha yumuşak bir başlangıç" },
+      { tur: "yanki", dizi: [69, 67, 65, 64], baslik: "Hüzünlü iniş", alt: "Aşağı kayan hava" },
+      { tur: "yanki", dizi: [60, 62, 64, 65, 67, 65, 64], baslik: "Karışık his", alt: "Bazen parlak bazen yumuşak" },
+      { tur: "duy", midi: 69, ref: 67, baslik: "La mı Sol mu?", alt: "Farkı kulakla seç" },
+      { tur: "yanki", dizi: [69, 72, 69, 67, 65, 67, 69], baslik: "Minör hava", alt: "Yumuşak bir melodi" },
+    ] },
+  { no: 56, ad: "Dizi yukarı", anahtar: "isim", sonraki: "Do'dan Do'ya", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Tam merdiven",
+    ozet: "Do Re Mi Fa Sol La Si Do — tam dizi.",
+    adimlar: [
+      { tur: "yanki", dizi: [60, 62, 64, 65], baslik: "İlk dört", alt: "Do Re Mi Fa" },
+      { tur: "yanki", dizi: [67, 69, 71, 72], baslik: "Son dört", alt: "Sol La Si Do" },
+      { tur: "yanki", dizi: [60, 62, 64, 65, 67, 69, 71, 72], baslik: "Tam dizi çık", alt: "Sekiz nota yukarı" },
+      { tur: "oku", midi: 71, baslik: "Si'yi oku", alt: "Do'nun hemen altı" },
+      { tur: "yanki", dizi: [72, 71, 69, 67, 65, 64, 62, 60], baslik: "Tam dizi in", alt: "Sekiz nota aşağı" },
+    ] },
+  { no: 57, ad: "Dizi atlayarak", anahtar: "isim", sonraki: "Merdiveni atla", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Her ikinci nota",
+    ozet: "Dizide her notayı değil, birer atlayarak çal.",
+    adimlar: [
+      { tur: "yanki", dizi: [60, 64, 67, 72], baslik: "Do-Mi-Sol-Do", alt: "Arpej gibi" },
+      { tur: "yanki", dizi: [72, 67, 64, 60], baslik: "Geri in", alt: "Atlayarak aşağı" },
+      { tur: "yanki", dizi: [62, 65, 69, 72], baslik: "Re-Fa-La-Do", alt: "Farklı başlangıç" },
+      { tur: "yanki", dizi: [60, 64, 67, 64, 60], baslik: "Üçlü dalga", alt: "Çık dön" },
+      { tur: "oku", midi: 69, baslik: "La'yı oku", alt: "Portede yerini gör" },
+    ] },
+  { no: 58, ad: "Ton merkezi Do", anahtar: "isim", sonraki: "Eve dönmek", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Do evi",
+    ozet: "Melodiler çoğu zaman Do'da rahatlar. Do'ya dönmek 'eve dönmek' gibi.",
+    adimlar: [
+      { tur: "duy", midi: 60, baslik: "Evi duy", alt: "Do = ev" },
+      { tur: "yanki", dizi: [60, 64, 67, 64, 60], baslik: "Evden çık-eve dön", alt: "Başla Do, bitir Do" },
+      { tur: "yanki", dizi: [67, 69, 71, 72, 69, 67], baslik: "Gezinti", alt: "Uzaklaş ama hissi koru" },
+      { tur: "yanki", dizi: [65, 67, 69, 67, 65, 64, 62, 60], baslik: "Uzun dönüş", alt: "Sonunda eve var" },
+      { tur: "akor", dizi: [60, 64, 67], baslik: "Ev akoru", alt: "Do majör = ev" },
+    ] },
+  { no: 59, ad: "Kulak oyunu", anahtar: "isim", sonraki: "Hangisi? (orta)", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Aralıkları duyarak bul",
+    ozet: "Daha uzun aralıklar geliyor. Kulakla seç.",
+    adimlar: [
+      { tur: "duy", midi: 64, ref: 72, baslik: "Mi mi ince Do mu?", alt: "Aralık büyük" },
+      { tur: "duy", midi: 65, ref: 60, baslik: "Fa mı Do mu?", alt: "Biraz uzak" },
+      { tur: "oku", midi: 62, baslik: "Re'yi oku", alt: "Portede hızlı bul" },
+      { tur: "yanki", dizi: [60, 65, 67, 65, 60], baslik: "Fa köprüsü", alt: "Do'dan Fa'ya geç" },
+      { tur: "yanki", dizi: [64, 67, 72, 67, 64], baslik: "Mi köprüsü", alt: "Mi'den zirveye" },
+    ] },
+  { no: 60, ad: "Bölüm 6 finali", anahtar: "isim", sonraki: "Aralık + ton özeti", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Bölüm 6 bitti",
+    ozet: "Aralıklar, majör his ve tam dizi. Güzel iş.",
+    adimlar: [
+      { tur: "akor", dizi: [60, 64, 67], baslik: "Majör akor", alt: "Parlak ev" },
+      { tur: "yanki", dizi: [60, 62, 64, 65, 67, 69, 71, 72], baslik: "Tam dizi", alt: "Yukarı çık" },
+      { tur: "yanki", dizi: [72, 69, 67, 64, 60], baslik: "Atlayarak in", alt: "Büyük adımlar" },
+      { tur: "ritimyanki", desen: [0, 2, 3, 4, 6, 7], bpm: 90, baslik: "Ritim", alt: "Hisset" },
+      { tur: "yanki", dizi: [60, 64, 67, 72, 67, 64, 60], baslik: "Final cümlesi", alt: "Evde bitir" },
+    ] },
+  { no: 61, ad: "Uzun cümle 1", anahtar: "isim", sonraki: "8 nota", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Daha uzun melodi",
+    ozet: "Artık 8 notalık cümleler çalıyoruz. Dinle, parçala, çal.",
+    adimlar: [
+      { tur: "yanki", dizi: [60, 62, 64, 65, 67, 65, 64, 62], baslik: "Çık-geri", alt: "8 nota, sakin" },
+      { tur: "yanki", dizi: [60, 64, 62, 65, 64, 67, 65, 64], baslik: "Dalgalı yürüyüş", alt: "Küçük dalgalar" },
+      { tur: "oku", midi: 64, baslik: "Mi'yi oku", alt: "Ortadaki nota" },
+      { tur: "yanki", dizi: [67, 65, 67, 69, 67, 65, 64, 60], baslik: "Zirve yap", alt: "Ortada yüksel" },
+      { tur: "ritimyanki", desen: [0, 1, 3, 4, 6, 7], bpm: 85, baslik: "Ritim eşlik", alt: "Melodiye zemin" },
+    ] },
+  { no: 62, ad: "Uzun cümle 2", anahtar: "isim", sonraki: "8 nota farklı", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Yeni uzun melodi",
+    ozet: "Farklı bir şekil: önce zıpla, sonra yumuşak in.",
+    adimlar: [
+      { tur: "yanki", dizi: [60, 67, 65, 64, 62, 64, 65, 67], baslik: "Zıpla-yürü", alt: "Başta atlayış" },
+      { tur: "yanki", dizi: [72, 69, 67, 65, 64, 62, 60, 60], baslik: "Uzun iniş", alt: "Tepeden eve" },
+      { tur: "duy", midi: 65, ref: 69, baslik: "Fa mı La mı?", alt: "İkisini ayır" },
+      { tur: "yanki", dizi: [60, 60, 62, 64, 65, 67, 69, 72], baslik: "Merdiven+zıplama", alt: "Karışık" },
+      { tur: "akor", dizi: [65, 69, 72], baslik: "Fa akoru", alt: "Melodiye renk" },
+    ] },
+  { no: 63, ad: "Tekrar ve çeşit", anahtar: "isim", sonraki: "A-A yapısı", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Aynı ama farklı",
+    ozet: "Melodiler tekrar eder ama küçük bir değişiklikle.",
+    adimlar: [
+      { tur: "yanki", dizi: [60, 62, 64, 65, 64, 62, 60], baslik: "A cümlesi", alt: "İlk fikir" },
+      { tur: "yanki", dizi: [60, 62, 64, 65, 67, 65, 64], baslik: "A2 cümlesi", alt: "Sonu değişti" },
+      { tur: "yanki", dizi: [67, 69, 67, 65, 64, 65, 67], baslik: "B cümlesi", alt: "Yeni fikir" },
+      { tur: "yanki", dizi: [67, 69, 67, 65, 64, 62, 60], baslik: "Bitiş", alt: "Eve dön" },
+      { tur: "ritimyanki", desen: [0, 2, 3, 4, 6], bpm: 88, baslik: "Ritim", alt: "Cümleleri bağla" },
+    ] },
+  { no: 64, ad: "Neşeli melodi", anahtar: "isim", sonraki: "Hızlı ve parlak", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Dans havası",
+    ozet: "Kısa ve neşeli bir melodi. Tempo biraz canlı.",
+    adimlar: [
+      { tur: "yanki", dizi: [60, 64, 67, 64, 60, 64, 67, 72], baslik: "Neşeli zıplama", alt: "Parlak ve canlı" },
+      { tur: "yanki", dizi: [72, 67, 64, 67, 72, 67, 64, 60], baslik: "Geri dönüş", alt: "Aynı enerjiyle in" },
+      { tur: "akor", dizi: [60, 64, 67], baslik: "Do akoru", alt: "Neşeli zemin" },
+      { tur: "yanki", dizi: [67, 67, 69, 71, 72, 71, 69, 67], baslik: "Tepe melodisi", alt: "Yukarıda oyna" },
+      { tur: "yanki", dizi: [60, 62, 64, 67, 64, 62, 60], baslik: "Kapanış", alt: "Eve dön" },
+    ] },
+  { no: 65, ad: "Sakin melodi", anahtar: "isim", sonraki: "Yavaş ve yumuşak", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Ninni havası",
+    ozet: "Yavaş, yumuşak, rahat. Acele yok.",
+    adimlar: [
+      { tur: "yanki", dizi: [67, 65, 64, 62, 60], baslik: "Yavaş iniş", alt: "Ninni gibi" },
+      { tur: "yanki", dizi: [60, 64, 65, 64, 62, 60], baslik: "Küçük dalga", alt: "Sakin" },
+      { tur: "yanki", dizi: [69, 67, 65, 67, 69, 67, 65], baslik: "Sallanma", alt: "İleri geri" },
+      { tur: "duy", midi: 62, ref: 65, baslik: "Re mi Fa mı?", alt: "Yumuşak fark" },
+      { tur: "yanki", dizi: [64, 62, 60, 62, 64, 62, 60], baslik: "Ninni bitiş", alt: "Çok sakin bitir" },
+    ] },
+  { no: 66, ad: "Hafıza koşusu", anahtar: "isim", sonraki: "9 nota", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Hafıza çalışıyor",
+    ozet: "Biraz daha uzun. Önce dinle, sonra parça parça hatırla.",
+    adimlar: [
+      { tur: "yanki", dizi: [60, 62, 64, 65, 67, 69, 71, 72, 67], baslik: "Uzun çıkış", alt: "9 nota — dikkatli dinle" },
+      { tur: "yanki", dizi: [72, 71, 69, 67, 65, 64, 62, 60], baslik: "Uzun iniş", alt: "Geri say" },
+      { tur: "oku", midi: 72, baslik: "İnce Do", alt: "Zirveyi oku" },
+      { tur: "yanki", dizi: [60, 64, 67, 72, 67, 64, 60, 64, 67], baslik: "Dalga dalga", alt: "İki dalga" },
+      { tur: "akor", dizi: [60, 64, 67], baslik: "Eve dön", alt: "Do akoruyla bitir" },
+    ] },
+  { no: 67, ad: "Ritim + melodi", anahtar: "isim", sonraki: "İkisi birlikte", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Ritim melodiyi taşır",
+    ozet: "Önce ritmi hisset, sonra aynı yerde melodiyi çal.",
+    adimlar: [
+      { tur: "ritimyanki", desen: [0, 1, 2, 4, 5, 6], bpm: 92, baslik: "Ritmi duy", alt: "Önce kalıp" },
+      { tur: "yanki", dizi: [60, 60, 64, 67, 67, 64], baslik: "Ritimli melodi", alt: "Aynı hisle çal" },
+      { tur: "yanki", dizi: [65, 65, 67, 69, 67, 65], baslik: "İkinci cümle", alt: "Devam et" },
+      { tur: "ritimyanki", desen: [0, 2, 3, 4, 5, 7], bpm: 92, baslik: "Yeni ritim", alt: "Biraz farklı" },
+      { tur: "yanki", dizi: [67, 65, 64, 62, 60, 62, 64, 60], baslik: "Kapanış melodisi", alt: "Ritimle bitir" },
+    ] },
+  { no: 68, ad: "Çağrı-cevap uzun", anahtar: "isim", sonraki: "Uzun konuşma", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Müzikal diyalog",
+    ozet: "Uzun çağrılar, uzun cevaplar.",
+    adimlar: [
+      { tur: "yanki", dizi: [60, 62, 64, 65, 67, 65], baslik: "Çağrı 1", alt: "Soru" },
+      { tur: "yanki", dizi: [64, 62, 60, 62, 64, 60], baslik: "Cevap 1", alt: "Yanıt" },
+      { tur: "yanki", dizi: [67, 69, 71, 72, 71, 69, 67], baslik: "Çağrı 2", alt: "Daha yukarıda" },
+      { tur: "yanki", dizi: [65, 64, 62, 60, 62, 64, 60], baslik: "Cevap 2", alt: "Eve dönen yanıt" },
+      { tur: "akor", dizi: [60, 64, 67], baslik: "Beraberlik", alt: "Diyalog akorla biter" },
+    ] },
+  { no: 69, ad: "Kendi hızın", anahtar: "isim", sonraki: "Tempo seçimi", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Kontrol sende",
+    ozet: "Yavaş başla, doğru çal. Hız sonra gelir.",
+    adimlar: [
+      { tur: "yanki", dizi: [60, 64, 67, 64, 60, 64, 67, 72], baslik: "Sakin çal", alt: "Hızlı değil, doğru" },
+      { tur: "ritimyanki", desen: [0, 2, 4, 6], bpm: 70, baslik: "Çok yavaş ritim", alt: "Her vuruş net" },
+      { tur: "ritimyanki", desen: [0, 2, 4, 6], bpm: 105, baslik: "Biraz hızlı", alt: "Aynı desen" },
+      { tur: "yanki", dizi: [72, 69, 67, 64, 62, 64, 67, 60], baslik: "Uzun melodi", alt: "Kendi hızında" },
+      { tur: "yanki", dizi: [60, 62, 64, 65, 64, 62, 60], baslik: "Rahat kapanış", alt: "Nefes al, bitir" },
+    ] },
+  { no: 70, ad: "Bölüm 7 finali", anahtar: "isim", sonraki: "Uzun melodi özeti", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Bölüm 7 bitti",
+    ozet: "Uzun cümleler, ritim, hafıza. Harika geldin.",
+    adimlar: [
+      { tur: "yanki", dizi: [60, 62, 64, 65, 67, 65, 64, 62], baslik: "Uzun cümle", alt: "8 nota" },
+      { tur: "ritimyanki", desen: [0, 1, 2, 4, 5, 6], bpm: 90, baslik: "Ritim", alt: "Taşı" },
+      { tur: "akor", dizi: [65, 69, 72], baslik: "Fa akoru", alt: "Renk" },
+      { tur: "yanki", dizi: [72, 71, 69, 67, 65, 64, 62, 60], baslik: "Tam iniş", alt: "Tepeden eve" },
+      { tur: "yanki", dizi: [60, 64, 67, 72, 67, 64, 60], baslik: "Final cümlesi", alt: "Bölüm 7 bitti" },
+    ] },
+  { no: 71, ad: "Küçük repertuvar 1", anahtar: "isim", sonraki: "Tanıdık his", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Şarkı gibi",
+    ozet: "Kısa bir şarkı parçası. Baştan sona çal.",
+    adimlar: [
+      { tur: "yanki", dizi: [60, 60, 67, 67, 69, 69, 67], baslik: "Yıldız gibi", alt: "Tanıdık bir his" },
+      { tur: "yanki", dizi: [65, 65, 64, 64, 62, 62, 60], baslik: "Devamı", alt: "İkinci satır" },
+      { tur: "akor", dizi: [60, 64, 67], baslik: "Eşlik akoru", alt: "Şarkıyı destekle" },
+      { tur: "yanki", dizi: [67, 67, 65, 65, 64, 64, 62], baslik: "Üçüncü satır", alt: "Hikaye devam" },
+      { tur: "yanki", dizi: [67, 67, 65, 65, 64, 64, 62, 60], baslik: "Kapanış", alt: "Eve dön" },
+    ] },
+  { no: 72, ad: "Küçük repertuvar 2", anahtar: "isim", sonraki: "Halk ezgisi hissi", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Sade ezgi",
+    ozet: "Basit, sade, güzel. Türk ezgilerine benzeyen bir his.",
+    adimlar: [
+      { tur: "yanki", dizi: [60, 62, 64, 60, 64, 62, 60], baslik: "Sade ezgi", alt: "Dönüp duran melodi" },
+      { tur: "yanki", dizi: [64, 65, 67, 65, 64, 62, 64], baslik: "Devam", alt: "Biraz yüksel" },
+      { tur: "ritimyanki", desen: [0, 1, 3, 4, 6], bpm: 85, baslik: "Ritim", alt: "Halk havası gibi" },
+      { tur: "yanki", dizi: [67, 65, 64, 62, 60, 62, 60], baslik: "Kapanış", alt: "Sakin bitir" },
+      { tur: "akor", dizi: [60, 64, 67], baslik: "Son akor", alt: "Bitir" },
+    ] },
+  { no: 73, ad: "İki el hayali", anahtar: "isim", sonraki: "Bas + melodi", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Katmanlı düşün",
+    ozet: "Önce bası, sonra melodiyi çal. İki el gibi düşün.",
+    adimlar: [
+      { tur: "yanki", dizi: [60, 60, 67, 67], baslik: "Bas kalıp", alt: "Sol el gibi" },
+      { tur: "yanki", dizi: [72, 71, 69, 67], baslik: "Melodi", alt: "Sağ el gibi" },
+      { tur: "yanki", dizi: [60, 67, 60, 67], baslik: "Bas tekrar", alt: "Temeli koru" },
+      { tur: "yanki", dizi: [64, 65, 67, 69, 67, 65, 64, 60], baslik: "Melodi uzun", alt: "Üstte şarkı söyle" },
+      { tur: "akor", dizi: [60, 67], baslik: "Birlikte", alt: "Bas ve üst birlikte" },
+    ] },
+  { no: 74, ad: "Dinamikler", anahtar: "isim", sonraki: "Yumuşak-güçlü", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Duygu ver",
+    ozet: "Aynı notalar yumuşak veya güçlü çalınınca farklı hisseder. (Burada tuşa nasıl bastığın önemli.)",
+    adimlar: [
+      { tur: "yanki", dizi: [60, 62, 64, 65, 67], baslik: "Yumuşak çık", alt: "Hafif dokun" },
+      { tur: "yanki", dizi: [67, 65, 64, 62, 60], baslik: "Güçlü in", alt: "Biraz daha kararlı bas" },
+      { tur: "yanki", dizi: [60, 64, 67, 64, 60], baslik: "Dalga", alt: "Ortası güçlü olabilir" },
+      { tur: "ritimyanki", desen: [0, 2, 4, 6], bpm: 80, baslik: "Sakin ritim", alt: "Yumuşak vur" },
+      { tur: "yanki", dizi: [72, 67, 64, 60, 64, 67, 72], baslik: "Büyük dalga", alt: "Çık ve dön" },
+    ] },
+  { no: 75, ad: "Kendi cümlen", anahtar: "isim", sonraki: "Ezber+yaratıcılık", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Ezberden çal",
+    ozet: "Bunu ezberden çalmayı dene. Sonra kendi cümleni kurarsın.",
+    adimlar: [
+      { tur: "yanki", dizi: [60, 64, 65, 67, 65, 64, 60], baslik: "Model cümle", alt: "Bunu iyi öğren" },
+      { tur: "yanki", dizi: [60, 64, 65, 67, 65, 64, 60], baslik: "Tekrar", alt: "Ezberden geliyor mu?" },
+      { tur: "akor", dizi: [60, 64, 67], baslik: "Başlangıç akoru", alt: "Kendi cümlene giriş" },
+      { tur: "yanki", dizi: [67, 69, 67, 65, 64, 62, 60], baslik: "Başka cümle", alt: "Farklı bir son" },
+      { tur: "yanki", dizi: [60, 62, 64, 67, 72, 67, 64, 60], baslik: "Özgür cümle", alt: "Dinle ve çal" },
+    ] },
+  { no: 76, ad: "Sahne provası 1", anahtar: "isim", sonraki: "Karışık set", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Performans gibi",
+    ozet: "Art arda farklı şeyler: nota, ritim, akor, melodi.",
+    adimlar: [
+      { tur: "oku", midi: 65, baslik: "Fa'yı oku", alt: "Hızlı tanı" },
+      { tur: "ritimyanki", desen: [0, 1, 3, 4, 5, 7], bpm: 95, baslik: "Ritim", alt: "Sahne ritmi" },
+      { tur: "akor", dizi: [60, 64, 67], baslik: "Akor", alt: "Destek ver" },
+      { tur: "yanki", dizi: [60, 62, 64, 65, 67, 69, 71, 72], baslik: "Dizi çık", alt: "Temiz çal" },
+      { tur: "yanki", dizi: [72, 67, 64, 60, 67, 72], baslik: "Kapanış", alt: "Gösteri bitişi" },
+    ] },
+  { no: 77, ad: "Sahne provası 2", anahtar: "isim", sonraki: "Zor karışık", aralik: [60, 72], yeni: true,
+    notalar: [60, 61, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Daha zor set",
+    ozet: "Biraz daha zor ama hazırsın.",
+    adimlar: [
+      { tur: "duy", midi: 61, ref: 60, baslik: "Do# mı Do mu?", alt: "İnce fark" },
+      { tur: "yanki", dizi: [60, 64, 67, 72, 67, 71, 72], baslik: "Sıçramalı melodi", alt: "Dikkatli dinle" },
+      { tur: "akor", dizi: [67, 71, 62], baslik: "Sol majör", alt: "Farklı akor" },
+      { tur: "ritimyanki", desen: [0, 2, 3, 4, 6, 7], bpm: 100, baslik: "Hızlı ritim", alt: "Odaklan" },
+      { tur: "yanki", dizi: [65, 67, 69, 72, 69, 67, 65, 60], baslik: "Final melodi", alt: "Büyük bitiş" },
+    ] },
+  { no: 78, ad: "Karaoke piyano", anahtar: "isim", sonraki: "Eşlik et", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Şarkıya eşlik hissi",
+    ozet: "Basit eşlik + melodi. Şarkı söylüyormuş gibi düşün.",
+    adimlar: [
+      { tur: "akor", dizi: [60, 67], baslik: "Do-Sol taban", alt: "Eşlik başlasın" },
+      { tur: "yanki", dizi: [64, 65, 67, 67, 65, 64, 62], baslik: "Şarkı melodisi", alt: "Söyler gibi" },
+      { tur: "akor", dizi: [65, 72], baslik: "Fa-Do taban", alt: "Değişim" },
+      { tur: "yanki", dizi: [60, 62, 64, 65, 67, 65, 64, 60], baslik: "Melodi devam", alt: "Eve dön" },
+      { tur: "akor", dizi: [60, 64, 67], baslik: "Son akor", alt: "Şarkı bitti" },
+    ] },
+  { no: 79, ad: "Mezuniyet provası", anahtar: "isim", sonraki: "Her şey", aralik: [60, 72], yeni: true,
+    notalar: [60, 61, 62, 64, 65, 67, 69, 71, 72],
+    alt: "Son prova",
+    ozet: "Finalden önce her şeyden birer parça.",
+    adimlar: [
+      { tur: "duy", midi: 61, baslik: "Siyah tuş", alt: "Hatırlıyor musun?" },
+      { tur: "oku", midi: 71, baslik: "Si oku", alt: "Portede bul" },
+      { tur: "ritimyanki", desen: [0, 1, 3, 4, 6, 7], bpm: 92, baslik: "Ritim", alt: "Vur" },
+      { tur: "akor", dizi: [65, 69, 72], baslik: "Fa akoru", alt: "Bas" },
+      { tur: "yanki", dizi: [60, 64, 67, 72, 71, 69, 67, 65, 64, 62, 60], baslik: "Büyük final yolu", alt: "Uzun ama hazırsın" },
+    ] },
+  { no: 80, ad: "Büyük final", anahtar: "isim", sonraki: "80 ders bitti", aralik: [60, 72], yeni: true,
+    notalar: [60, 62, 64, 65, 67, 69, 71, 72],
+    alt: "80 dersin tamamı",
+    ozet: "Tüm yolculuk: notalar, ritim, akorlar, melodiler. Bu senin konserin.",
+    adimlar: [
+      { tur: "yanki", dizi: [60, 62, 64, 65, 67, 69, 71, 72], baslik: "Tam dizi", alt: "Başladığın yerden zirveye" },
+      { tur: "akor", dizi: [60, 64, 67], baslik: "Do majör", alt: "Ev akoru" },
+      { tur: "ritimyanki", desen: [0, 1, 2, 3, 4, 5, 6, 7], bpm: 100, baslik: "Ritim finali", alt: "Bütün vuruşlar" },
+      { tur: "yanki", dizi: [72, 69, 67, 65, 64, 62, 60], baslik: "Zafer inişi", alt: "Zirveden eve" },
+      { tur: "akor", dizi: [60, 64, 67], baslik: "Son akor", alt: "80 ders. Tebrikler!" },
+    ] },
 ];
 const QS = new URLSearchParams(location.search);
 const SERBEST = QS.get("serbest") === "1";
@@ -1012,7 +1452,7 @@ if (BAS) {
 }
 const DERS = DERSLER.find((d) => String(d.no) === (QS.get("ders") || (BAS ? "1" : (SIFIR ? "1" : "1")))) || DERSLER[0];
 const BOLUM_BOY = 10; // Bölüm 1 boyu (Şarkı Atölyesi Bölüm 1 bitince açılır)
-const TOPLAM_DERS = 40; // kurs yol haritası: Bölüm 2-4 geldikçe dersler açılır, gerisi "Yakında"
+const TOPLAM_DERS = 80; // 8 bölüm x 10 ders; Bölüm 5-8 (41-80) eklendi
 if (DERS.yeni) SORU_SAYISI = DERS.adimlar.length; // ?bas/?sıfır kısayolları yeni akışta geçersiz
 const labelOf = (m) => {
   const n = nameOf(m);
@@ -2403,7 +2843,7 @@ function profilListeCiz() {
     b.type = "button"; b.className = "ogrRow";
     b.innerHTML = `<span class="avatar">${esc((u.ad[0] || "?").toUpperCase())}</span>` +
       `<span class="bilgi"><b>${esc(adSoyadOf(u))}</b>` +
-      `<i>${oz.tamamSayi}/40 ders · ${oz.puan} puan · ${esc(oz.durum)}</i>` +
+      `<i>${oz.tamamSayi}/${TOPLAM_DERS} ders · ${oz.puan} puan · ${esc(oz.durum)}</i>` +
       `<span class="miniBar"><i style="width:${Math.round((oz.tamamSayi / 40) * 100)}%"></i></span></span>` +
       (u.id === KUL.aktifId ? `<span class="chip aktif">${ogrenci ? "Sen" : "Aktif"}</span>` : "");
     if (!ogrenci) b.addEventListener("click", () => {
@@ -2493,7 +2933,7 @@ function yoneticiListeCiz() {
     b.type = "button"; b.className = "ogrRow";
     b.innerHTML = `<span class="avatar">${esc((u.ad[0] || "?").toUpperCase())}</span>` +
       `<span class="bilgi"><b>${esc(adSoyadOf(u))}</b>` +
-      `<i>${oz.tamamSayi}/40 ders · ${oz.puan} puan · son aktif ${tarihFmt(u.sonAktif)}</i>` +
+      `<i>${oz.tamamSayi}/${TOPLAM_DERS} ders · ${oz.puan} puan · son aktif ${tarihFmt(u.sonAktif)}</i>` +
       `<span class="miniBar"><i style="width:${Math.round((oz.tamamSayi / 40) * 100)}%"></i></span></span>` +
       `<span class="chip${u.id === KUL.aktifId ? " aktif" : ""}">${u.id === KUL.aktifId ? "Aktif" : esc(oz.durum.split(" ")[0])}</span>`;
     b.addEventListener("click", () => yoneticiDetayCiz(u.id));
@@ -2654,7 +3094,8 @@ const PLAN = {
   36: "Mutlu akor: Do–Mi–Sol", 37: "Üç nota birden", 38: "Minör renk: Mi–Sol–Si", 39: "Kalın kök + melodi", 40: "Final: kendi şarkın"
 };
 const BOLUM_BASLIKLARI = {
-  11: "Bölüm 2 · Portede Okuma", 21: "Bölüm 3 · Ritim", 31: "Bölüm 4 · Siyah Tuşlar ve Akorlar"
+  11: "Bölüm 2 · Portede Okuma", 21: "Bölüm 3 · Ritim", 31: "Bölüm 4 · Siyah Tuşlar ve Akorlar",
+  41: "Bölüm 5 · Sol El ve Eşlik", 51: "Bölüm 6 · Aralıklar ve Ton", 61: "Bölüm 7 · Uzun Melodiler", 71: "Bölüm 8 · Performans"
 };
 
 function haritaCiz() {
@@ -3052,8 +3493,8 @@ function dersiBitir() {
       ? (DERS.yeni && puan < 3
           ? "Ders tamam! Yıldızlar ilk denemede buldukça artar; istersen tekrar oynayıp yükselt."
           : "Ders tamam! Bir sonraki adım açıldı.")
-      : DERS.no >= 40
-        ? "İnanılmaz! 40 derslik kursu tamamladın: nota okuyor, ritim tutuyor, akor basıyorsun. Artık kendi şarkını yapma zamanı!"
+      : DERS.no >= TOPLAM_DERS
+        ? `İnanılmaz! ${TOPLAM_DERS} derslik kursu tamamladın: nota okuyor, ritim tutuyor, akor basıyorsun. Artık kendi şarkını yapma zamanı!`
         : atAcik
         ? "Harika! Bölüm tamam. Şarkı Atölyesi açıldı."
         : DERS.staff
