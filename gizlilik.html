@@ -17,7 +17,7 @@
 <body>
 <main>
   <h1>nota<span class="a">vakya</span> — Gizlilik Politikası</h1>
-  <p class="tarih">Son güncelleme: 14 Aralık 2026</p>
+  <p class="tarih">Son güncelleme: 18 Aralık 2026</p>
 
   <p>notavakya, sıfırdan başlayanlar için bir müzik öğrenme uygulamasıdır.
   Bu politika, uygulamanın hangi verileri işlediğini açıkça anlatır.</p>
@@ -42,6 +42,13 @@
   Cloudflare üzerinde saklanır. Bu özellik tamamen isteğe bağlıdır:
   kod girmezsen hiçbir veri gönderilmez. Sınıf kodunu kaldırmak veya
   bir öğrenciyi silmek senkronu durdurur/siler.</p>
+
+  <h2>Öğretmen girişi</h2>
+  <p>Yönetici paneli <b>sınıf kodu + öğretmen şifresi</b> ile açılır. Şifre
+  cihazda saklanmaz; sunucuya yalnızca tuzlu PBKDF2 özeti kaydedilir.
+  Girişte cihaza 30 gün geçerli bir oturum belirteci verilir; yanlış
+  şifre denemeleri sınırlanır. Öğrenciler sınıf kodunu bilse bile şifre
+  olmadan panele giremez. Şifreni panelden değiştirebilirsin.</p>
 
   <h2>Çerez ve izleme</h2>
   <p>notavakya çerez kullanmaz, üçüncü taraf analiz veya reklam ağı

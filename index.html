@@ -485,26 +485,24 @@
     <div class="panelMark">nota<span>vakya</span></div>
     <div id="yoneticiPinKutu">
       <h2>👩‍🏫 Yönetici girişi</h2>
-      <div id="pinGirisKutu">
-        <p style="text-align:left">Öğretmen paneli için PIN gir.</p>
+      <div id="authGirisKutu">
+        <p style="text-align:left">Sınıf kodun ve öğretmen şifrenle gir. Şifre sunucuda saklanır; istediğin cihazdan giriş yapabilirsin.</p>
         <div class="formSatir">
-          <input id="pinInput" type="password" inputmode="numeric" placeholder="PIN" autocomplete="off">
-          <button id="pinGirisBtn" class="formBtn" type="button">Giriş</button>
+          <input id="authKod" placeholder="Sınıf kodu" maxlength="12" autocomplete="off" autocapitalize="characters">
+          <input id="authSifre" type="password" placeholder="Şifre" autocomplete="current-password">
+          <button id="authGirisBtn" class="formBtn" type="button">Giriş</button>
         </div>
         <button class="ikincil" id="yoneticiKapatPin" type="button" style="margin-top:12px">Kapat</button>
       </div>
-      <div id="pinKurKutu" hidden>
-        <p style="text-align:left">İlk kez açıyorsun. Paneli korumak için bir PIN belirle (en az 4 karakter). Varsayılan PIN yok; bu PIN sadece bu cihazda saklanır.</p>
+      <div id="authKurKutu" hidden>
+        <p style="text-align:left">Bu sınıf için ilk kez şifre kuruyorsun. Şifre sunucuya hash'lenerek kaydedilir; öğrenciler sınıf kodunu bilse bile paneli açamaz.</p>
         <div class="formSatir">
-          <input id="pinYeni" type="password" inputmode="numeric" placeholder="Yeni PIN" autocomplete="off">
-          <input id="pinYeniTekrar" type="password" inputmode="numeric" placeholder="Tekrar" autocomplete="off">
-          <button id="pinKurBtn" class="formBtn" type="button">Kur</button>
+          <input id="authKodYeni" placeholder="Sınıf kodu" maxlength="12" autocomplete="off" autocapitalize="characters">
+          <input id="authSifreYeni" type="password" placeholder="Yeni şifre" autocomplete="new-password">
+          <input id="authSifreYeniTekrar" type="password" placeholder="Tekrar" autocomplete="new-password">
+          <button id="authKurBtn" class="formBtn" type="button">Şifreyi kur</button>
         </div>
         <button class="ikincil" id="pinKapatKur" type="button" style="margin-top:12px">Kapat</button>
-      </div>
-      <div id="yoneticiOgrenciKutu" hidden>
-        <p style="text-align:left">Bu cihaz bir öğrenci cihazı. Yönetici paneli öğretmen cihazında açılır; öğrenciler buradan PIN kuramaz veya değiştiremez.</p>
-        <button class="ikincil" id="yoneticiKapatOgr" type="button" style="margin-top:12px">Kapat</button>
       </div>
     </div>
     <div id="yoneticiPanel" hidden>
@@ -2559,8 +2557,8 @@ window.__keyRect = (midi) => {
 const $ = (id) => document.getElementById(id);
 /* ---- coklu profil: her ogrencinin ilerlemesi kendi anahtarinda ---- */
 const KULL_KEY = "nota.kullanicilar.v1";
-const PIN_KEY = "nota.yoneticiPin.v1";
 const OGRETMEN_KEY = "nota.ogretmenCihazi.v1";
+const OTURUM_KEY = "nota.ogretmenOturum.v1";
 const ESKI_KEY = "nota.progress.v1";
 const AT_KEY = "nota.atolye.v1";
 const progKey = (id) => "nota.progress." + id;
@@ -2609,10 +2607,10 @@ function dersAdi(no) {
 function ogrenciOzet(id) {
   const p = (KUL && id === KUL.aktifId) ? PROG : progOkuId(id);
   let tamamSayi = 0;
-  for (let no = 1; no <= 40; no++) if (tamamMiProg(p, no)) tamamSayi++;
-  const durum = tamamSayi === 0 ? "Henüz başlamadı" : tamamSayi >= 40 ? "Kursu bitirdi 🎉"
+  for (let no = 1; no <= TOPLAM_DERS; no++) if (tamamMiProg(p, no)) tamamSayi++;
+  const durum = tamamSayi === 0 ? "Henüz başlamadı" : tamamSayi >= TOPLAM_DERS ? "Kursu bitirdi 🎉"
     : (p.enSon ? `Ders ${p.enSon}'da` : "Devam ediyor");
-  return { prog: p, tamamSayi, puan: puanProg(p), bolumler: [0, 1, 2, 3].map((b) => bolumProg(p, b)), durum };
+  return { prog: p, tamamSayi, puan: puanProg(p), bolumler: Array.from({ length: 8 }, (_, b) => bolumProg(p, b)), durum };
 }
 function gorevOkuHam(id) { const v = lsOku(gorevKey(id), []); return Array.isArray(v) ? v : []; }
 function gorevOku(id) { return gorevOkuHam(id).filter((t) => !t.deleted); }
@@ -2630,14 +2628,24 @@ const SYNC_URL_KEY = "nota.syncUrl";
 const syncUrl = () => { try { return localStorage.getItem(SYNC_URL_KEY) || "https://notavakya-sync.notavakya.workers.dev"; } catch (e) { return "https://notavakya-sync.notavakya.workers.dev"; } };
 let SINIF = "";
 try { SINIF = (localStorage.getItem(SINIF_KEY) || "").toUpperCase().trim(); } catch (e) {}
-// Yönetici PIN'i varsayılan değildir: cihaz ya öğretmen olarak kurulur ya da
-// sınıf kodu giren öğrenci cihazıdır. Öğrenci cihazı PIN kuramaz/değiştiremez.
+// Yönetici girişi sunucuda doğrulanır: sınıf kodu kullanıcı adı, şifre öğretmen sırrıdır.
+// Cihazdaki "öğretmen" bayrağı yalnızca geçerli bir oturum varsa anlamlıdır.
 const ogretmenMi = () => { try { return localStorage.getItem(OGRETMEN_KEY) === "1"; } catch (e) { return false; } };
 const ogretmenYap = () => { try { localStorage.setItem(OGRETMEN_KEY, "1"); } catch (e) {} };
-const ogrenciYap = () => { try { localStorage.setItem(OGRETMEN_KEY, "0"); localStorage.removeItem(PIN_KEY); } catch (e) {} };
+function oturumOku() {
+  try {
+    const o = JSON.parse(localStorage.getItem(OTURUM_KEY) || "null");
+    if (!o || !o.token || !(o.expires > Date.now())) return null;
+    return (!SINIF || o.code === SINIF) ? o : null;
+  } catch (e) { return null; }
+}
+function oturumYaz(o) {
+  try { if (o) localStorage.setItem(OTURUM_KEY, JSON.stringify(o)); else localStorage.removeItem(OTURUM_KEY); } catch (e) {}
+}
+const ogrenciYap = () => { oturumYaz(null); try { localStorage.setItem(OGRETMEN_KEY, "0"); } catch (e) {} };
 const ogrenciModu = () => !!(SINIF && !ogretmenMi());
-// eski sürümde PIN'i olan cihazlar öğretmen cihazı olarak devam etsin
-try { if (localStorage.getItem(PIN_KEY) && !localStorage.getItem(OGRETMEN_KEY)) ogretmenYap(); } catch (e) {}
+// Süresi dolmuş/olmayan oturumu olmayan cihaz öğrenci modunda başlar.
+if (SINIF && !oturumOku()) ogrenciYap();
 function sinifKodKaydet(k) {
   SINIF = (k || "").toUpperCase().trim();
   try { if (SINIF) localStorage.setItem(SINIF_KEY, SINIF); else localStorage.removeItem(SINIF_KEY); } catch (e) {}
@@ -2658,6 +2666,19 @@ async function syncFetch(yol, govde) {
     : undefined);
   if (!res.ok) throw new Error("sync " + res.status);
   return res.json();
+}
+async function authIste(yol, govde) {
+  const res = await fetch(syncUrl() + yol, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(govde)
+  });
+  let j = {};
+  try { j = await res.json(); } catch (e) {}
+  if (!res.ok || !j.ok) {
+    const err = new Error(j.hata || ("auth " + res.status));
+    err.kod = j.hata;
+    throw err;
+  }
+  return j;
 }
 function syncPushStudent(u) {
   if (!SINIF || KAYIT || !u) return Promise.resolve(false);
@@ -2683,7 +2704,7 @@ function syncPushAktif() {
 }
 function progBirlestir(a, b) {
   const r = { biten: {}, enSon: 0, tamam: {}, gecmis: {} };
-  for (let no = 1; no <= 40; no++) {
+  for (let no = 1; no <= TOPLAM_DERS; no++) {
     r.biten[no] = Math.max(+a.biten[no] || 0, +b.biten[no] || 0);
     if (tamamMiProg(a, no) || tamamMiProg(b, no)) r.tamam[no] = true;
     r.gecmis[no] = Math.max(+a.gecmis[no] || 0, +b.gecmis[no] || 0);
@@ -2856,60 +2877,85 @@ function profilListeCiz() {
   }
 }
 
-/* ---- yonetici (ogretmen) paneli ---- */
-function pinDogru() { try { return localStorage.getItem(PIN_KEY) || ""; } catch (e) { return ""; } }
-function yoneticiAc() {
+/* ---- yonetici (ogretmen) paneli: sunucu doğrulamalı kod + şifre ---- */
+function yoneticiPanelAc() {
+  $("yoneticiPinKutu").hidden = true;
+  $("yoneticiPanel").hidden = false;
+  yoneticiListeCiz();
+}
+async function yoneticiSonraki() {
+  if (SINIF) {
+    await syncPull();
+    for (const u of KUL.liste) syncPushStudent(u); // mevcut öğrencileri de buluta bas
+    profilCiz(); gorevlerimiCiz(); haritaCiz();
+    yoneticiListeCiz();
+  }
+}
+async function yoneticiAc() {
   $("yoneticiPerde").hidden = false;
   $("yoneticiPinKutu").hidden = false;
   $("yoneticiPanel").hidden = true;
-  $("pinGirisKutu").hidden = false;
-  $("pinKurKutu").hidden = true;
-  $("yoneticiOgrenciKutu").hidden = true;
-  if (ogrenciModu()) {
-    // öğrenci cihazı: ne PIN girebilir ne de yeni PIN kurabilir
-    $("pinGirisKutu").hidden = true;
-    $("yoneticiOgrenciKutu").hidden = false;
-    return;
+  const ot = oturumOku();
+  if (ot) {
+    try {
+      const j = await authIste("/auth/session", { code: ot.code, token: ot.token });
+      if (j.ok) { ogretmenYap(); yoneticiPanelAc(); yoneticiSonraki(); return; }
+    } catch (e) {}
+    oturumYaz(null);
+    ogrenciYap();
   }
-  const pin = pinDogru();
-  if (!pin) {
-    $("pinGirisKutu").hidden = true;
-    $("pinKurKutu").hidden = false;
-    $("pinYeni").value = ""; $("pinYeniTekrar").value = "";
-    setTimeout(() => $("pinYeni").focus(), 60);
-    return;
-  }
-  $("pinInput").value = "";
-  setTimeout(() => $("pinInput").focus(), 60);
-}
-function pinKur() {
-  if (ogrenciModu()) { toast("Bu cihaz öğrenci cihazı"); return; }
-  const v = $("pinYeni").value.trim(), v2 = $("pinYeniTekrar").value.trim();
-  if (v.length < 4) { toast("PIN en az 4 karakter olsun"); return; }
-  if (v !== v2) { toast("PIN'ler aynı değil"); return; }
-  try { localStorage.setItem(PIN_KEY, v); } catch (e) {}
-  ogretmenYap();
-  $("pinKurKutu").hidden = true;
-  $("yoneticiPanel").hidden = false;
-  yoneticiListeCiz();
-  toast("PIN kuruldu");
+  $("authGirisKutu").hidden = false;
+  $("authKurKutu").hidden = true;
+  $("authKod").value = SINIF || "";
+  $("authSifre").value = "";
+  setTimeout(() => (SINIF ? $("authSifre") : $("authKod")).focus(), 60);
 }
 function yoneticiKapat() { $("yoneticiPerde").hidden = true; }
-async function pinDene() {
-  if (ogrenciModu()) { toast("Bu cihaz öğrenci cihazı"); return; }
-  const pin = pinDogru();
-  if (pin && $("pinInput").value === pin) {
-    $("yoneticiPinKutu").hidden = true;
-    $("yoneticiPanel").hidden = false;
-    yoneticiListeCiz();
-    if (SINIF) {
-      await syncPull();
-      for (const u of KUL.liste) syncPushStudent(u); // mevcut öğrencileri de buluta bas
-      profilCiz(); gorevlerimiCiz(); haritaCiz();
-      yoneticiListeCiz();
+async function authGiris() {
+  const kod = ($("authKod").value || "").toUpperCase().trim(), sifre = $("authSifre").value || "";
+  if (!/^[A-Z0-9]{6,12}$/.test(kod)) { toast("Sınıf kodu 6-12 harf/rakam olmalı"); return; }
+  if (!sifre) { toast("Şifre yaz"); return; }
+  try {
+    const j = await authIste("/auth/login", { code: kod, password: sifre });
+    oturumYaz({ code: kod, token: j.token, expires: j.expires });
+    sinifKodKaydet(kod);
+    ogretmenYap();
+    yoneticiPanelAc();
+    toast("Giriş yapıldı");
+    yoneticiSonraki();
+  } catch (e) {
+    if (e.kod === "sifre_yok") {
+      $("authGirisKutu").hidden = true;
+      $("authKurKutu").hidden = false;
+      $("authKodYeni").value = kod;
+      $("authSifreYeni").value = ""; $("authSifreYeniTekrar").value = "";
+      toast("Bu sınıf için ilk kez şifre kur");
+    } else {
+      toast(e.kod === "sifre" ? "Şifre yanlış" : e.kod === "kilitli" ? "Çok deneme yapıldı, biraz bekle" : "Sunucuya ulaşılamadı");
     }
-  } else toast("PIN yanlış");
+  }
 }
+async function authKur() {
+  const kod = ($("authKodYeni").value || "").toUpperCase().trim();
+  const s1 = $("authSifreYeni").value || "", s2 = $("authSifreYeniTekrar").value || "";
+  if (!/^[A-Z0-9]{6,12}$/.test(kod)) { toast("Sınıf kodu 6-12 harf/rakam olmalı"); return; }
+  if (s1.length < 4) { toast("Şifre en az 4 karakter olsun"); return; }
+  if (s1 !== s2) { toast("Şifreler aynı değil"); return; }
+  try {
+    await authIste("/auth/setup", { code: kod, password: s1 });
+    const j = await authIste("/auth/login", { code: kod, password: s1 });
+    oturumYaz({ code: kod, token: j.token, expires: j.expires });
+    sinifKodKaydet(kod);
+    ogretmenYap();
+    yoneticiPanelAc();
+    toast("Şifre kuruldu");
+    yoneticiSonraki();
+  } catch (e) {
+    toast(e.kod === "zaten" ? "Bu sınıfın şifresi var; giriş yap" : "Sunucuya ulaşılamadı");
+  }
+}
+const pinDene = () => authGiris();  // eski çağrılar için uyumluluk
+const pinKur = () => authKur();
 function yoneticiListeCiz() {
   const box = $("yoneticiIcerik");
   box.innerHTML =
@@ -2921,9 +2967,9 @@ function yoneticiListeCiz() {
     `<button id="yEkleBtn" class="formBtn" type="button">Ekle</button></div>` +
     `<div class="panelAltBaslik">Öğrenciler</div><div id="yOgrListe"></div>` +
     `<div class="panelAltBaslik">Cihazlar arası senkron</div><div id="ySyncKutu"></div>` +
-    `<div class="panelAltBaslik">Yönetici PIN'i</div>` +
-    `<div class="formSatir"><input id="yEskiPin" type="password" inputmode="numeric" placeholder="Şu anki PIN" autocomplete="off">` +
-    `<input id="yYeniPin" type="password" inputmode="numeric" placeholder="Yeni PIN" autocomplete="off">` +
+    `<div class="panelAltBaslik">Öğretmen şifresi</div>` +
+    `<div class="formSatir"><input id="yEskiPin" type="password" placeholder="Şu anki şifre" autocomplete="current-password">` +
+    `<input id="yYeniPin" type="password" placeholder="Yeni şifre" autocomplete="new-password">` +
     `<button id="yPinBtn" class="formBtn" type="button">Değiştir</button></div>` +
     `<button class="ikincil" id="yKapatBtn" type="button" style="margin-top:16px">Paneli kapat</button>`;
   const liste = box.querySelector("#yOgrListe");
@@ -2934,7 +2980,7 @@ function yoneticiListeCiz() {
     b.innerHTML = `<span class="avatar">${esc((u.ad[0] || "?").toUpperCase())}</span>` +
       `<span class="bilgi"><b>${esc(adSoyadOf(u))}</b>` +
       `<i>${oz.tamamSayi}/${TOPLAM_DERS} ders · ${oz.puan} puan · son aktif ${tarihFmt(u.sonAktif)}</i>` +
-      `<span class="miniBar"><i style="width:${Math.round((oz.tamamSayi / 40) * 100)}%"></i></span></span>` +
+      `<span class="miniBar"><i style="width:${Math.round((oz.tamamSayi / TOPLAM_DERS) * 100)}%"></i></span></span>` +
       `<span class="chip${u.id === KUL.aktifId ? " aktif" : ""}">${u.id === KUL.aktifId ? "Aktif" : esc(oz.durum.split(" ")[0])}</span>`;
     b.addEventListener("click", () => yoneticiDetayCiz(u.id));
     liste.appendChild(b);
@@ -2944,15 +2990,22 @@ function yoneticiListeCiz() {
     if (u) { toast("Öğrenci eklendi"); yoneticiListeCiz(); profilListeCiz(); }
     else toast("Ad yazmayı unuttun");
   };
-  box.querySelector("#yPinBtn").onclick = () => {
-    if (ogrenciModu()) { toast("Bu cihaz öğrenci cihazı"); return; }
-    const eski = box.querySelector("#yEskiPin").value.trim();
-    if (eski !== pinDogru()) { toast("Şu anki PIN yanlış"); return; }
-    const v = box.querySelector("#yYeniPin").value.trim();
-    if (v.length < 4) { toast("PIN en az 4 karakter olsun"); return; }
-    try { localStorage.setItem(PIN_KEY, v); } catch (e) {}
-    ogretmenYap();
-    toast("PIN değiştirildi");
+  box.querySelector("#yPinBtn").onclick = async () => {
+    const eski = box.querySelector("#yEskiPin").value || "";
+    const v = box.querySelector("#yYeniPin").value || "";
+    if (v.length < 4) { toast("Yeni şifre en az 4 karakter olsun"); return; }
+    try {
+      const ot = oturumOku();
+      const j = await authIste("/auth/change", {
+        code: SINIF, token: ot ? ot.token : "", currentPassword: eski, newPassword: v
+      });
+      oturumYaz({ code: SINIF, token: j.token, expires: j.expires });
+      box.querySelector("#yEskiPin").value = "";
+      box.querySelector("#yYeniPin").value = "";
+      toast("Şifre değiştirildi");
+    } catch (e) {
+      toast(e.kod === "sifre" ? "Şu anki şifre yanlış" : e.kod === "sifre_yok" ? "Önce şifre kur" : "Sunucuya ulaşılamadı");
+    }
   };
   box.querySelector("#yKapatBtn").onclick = yoneticiKapat;
   syncAdminCiz(box);
@@ -2961,9 +3014,10 @@ function yoneticiDetayCiz(id) {
   const u = KUL.liste.find((x) => x.id === id);
   if (!u) return yoneticiListeCiz();
   const oz = ogrenciOzet(id), p = oz.prog;
-  const bolumAdlari = ["Bölüm 1 · İlk Adımlar", "Bölüm 2 · Portede Okuma", "Bölüm 3 · Ritim", "Bölüm 4 · Siyah Tuşlar ve Akorlar"];
+  const bolumAdlari = ["Bölüm 1 · İlk Adımlar", "Bölüm 2 · Portede Okuma", "Bölüm 3 · Ritim", "Bölüm 4 · Siyah Tuşlar ve Akorlar",
+    "Bölüm 5 · Sol El ve Eşlik", "Bölüm 6 · Aralıklar ve Ton", "Bölüm 7 · Uzun Melodiler", "Bölüm 8 · Performans"];
   const bitenSatirlar = [];
-  for (let no = 1; no <= 40; no++) if (tamamMiProg(p, no))
+  for (let no = 1; no <= TOPLAM_DERS; no++) if (tamamMiProg(p, no))
     bitenSatirlar.push(`<div class="satir"><b>Ders ${no}</b><span>${esc(dersAdi(no))}</span>` +
       `<span style="margin-left:auto">${p.biten[no] || 0}/5</span><span>${tarihFmt(p.gecmis[no])}</span></div>`);
   const gorevler = gorevOku(id);
@@ -2980,7 +3034,7 @@ function yoneticiDetayCiz(id) {
     `<div class="panelAltBaslik">Görevler</div><div class="satirListe" id="yGorevListe"></div>` +
     `<div class="formSatir"><input id="yGorevMetin" placeholder="Görev yaz (örn. 10 dk serbest çal)" maxlength="120" autocomplete="off">` +
     `<select id="yGorevDers"><option value="">Derse bağlama</option>` +
-    Array.from({ length: 40 }, (_, i) => `<option value="${i + 1}">Ders ${i + 1}</option>`).join("") +
+    Array.from({ length: TOPLAM_DERS }, (_, i) => `<option value="${i + 1}">Ders ${i + 1}</option>`).join("") +
     `</select><button id="yGorevEkleBtn" class="formBtn" type="button">Ekle</button></div>` +
     `<button id="yOgrAcBtn" class="birincil" type="button" style="margin-top:16px">${id === KUL.aktifId ? "Şu an aktif öğrenci" : "Öğrenci olarak aç"}</button>` +
     `<button id="ySifirlaBtn" class="ikincil" type="button">İlerlemeyi sıfırla</button>` +
@@ -3212,7 +3266,7 @@ function haritaAc() {
     const kod = $("sinifKodInput").value.toUpperCase().trim();
     if (kod && !/^[A-Z0-9]{6,12}$/.test(kod)) { toast("Kod 6-12 harf/rakam olmalı"); return; }
     sinifKodKaydet(kod);
-    if (kod && !ogretmenMi()) ogrenciYap(); // sınıfa katılan cihaz öğrenci cihazıdır
+    if (kod && !oturumOku()) ogrenciYap(); // sınıfa katılan cihaz öğrenci cihazıdır; giriş yapmış öğretmen kalır
     profilListeCiz();
     $("sinifDurum").textContent = kod ? "Bağlanıyor…" : syncDurumMetni();
     if (kod) {
@@ -3227,13 +3281,12 @@ function haritaAc() {
     }
   };
   $("yoneticiBtn").onclick = yoneticiAc;
-  $("pinGirisBtn").onclick = pinDene;
-  $("pinInput").onkeydown = (e) => { if (e.key === "Enter") pinDene(); };
-  $("pinKurBtn").onclick = pinKur;
-  $("pinYeniTekrar").onkeydown = (e) => { if (e.key === "Enter") pinKur(); };
+  $("authGirisBtn").onclick = authGiris;
+  $("authSifre").onkeydown = (e) => { if (e.key === "Enter") authGiris(); };
+  $("authKurBtn").onclick = authKur;
+  $("authSifreYeniTekrar").onkeydown = (e) => { if (e.key === "Enter") authKur(); };
   $("yoneticiKapatPin").onclick = yoneticiKapat;
   $("pinKapatKur").onclick = yoneticiKapat;
-  $("yoneticiKapatOgr").onclick = yoneticiKapat;
 
   // sayfa acilisinda sinifi sessizce senkronize et
   if (SINIF) {
