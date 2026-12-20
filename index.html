@@ -211,6 +211,20 @@
     min-width:clamp(140px,16vw,260px);letter-spacing:.01em}
   .bpBilgi{font-size:clamp(14px,1.8vw,23px);color:var(--metin);font-weight:650;line-height:1.35}
   .bpBilgi span{font-size:clamp(11.5px,1.4vw,17px);color:var(--dim);font-weight:400}
+  /* yatay ders modu: büyük piyano üst şeridinde ders sorusu ve geri bildirim */
+  #bpDers{flex:1;min-width:0;display:flex;flex-direction:column;gap:clamp(2px,.35vw,6px)}
+  #bpDersUst{display:flex;align-items:center;gap:clamp(10px,1.5vw,22px);flex-wrap:wrap}
+  #bpDersBaslik{font-size:clamp(14px,1.8vw,25px);font-weight:800;color:var(--metin)}
+  #bpDersGorev{font-size:clamp(13px,1.5vw,20px);font-weight:800;color:var(--altin);font-variant-numeric:tabular-nums}
+  #bpDersPrompt{font-size:clamp(17px,2.4vw,33px);font-weight:700;color:var(--gok);line-height:1.18;min-height:1.18em}
+  #bpDersFeedback{font-size:clamp(14px,1.8vw,24px);font-weight:800;min-height:1.1em}
+  #bpDersFeedback.iyi{color:var(--iyi)} #bpDersFeedback.kotu{color:var(--kotu)}
+  #bpTekrar,#bpDokun{flex:0 0 auto;border:1px solid #2a3b54;background:#121c2c;color:var(--metin);
+    border-radius:12px;padding:clamp(6px,.8vw,11px) clamp(12px,1.5vw,20px);
+    font-size:clamp(13px,1.5vw,19px);font-weight:750;cursor:pointer}
+  #bpDokun{background:#ffc94d;color:#131313;border-color:#ffc94d;font-size:clamp(15px,2vw,26px)}
+  .bpBeyaz.ipucu{background:linear-gradient(180deg,#fff0c7,#ffd775)}
+  .bpSiyah.ipucu{background:linear-gradient(180deg,#ffd775,#d99a25)}
   .bpKlavye{position:relative;flex:1;min-height:0;min-width:0;display:flex;align-items:stretch;touch-action:none;
     user-select:none;-webkit-user-select:none}
   .bpBeyaz{flex:1 1 0;min-width:0;position:relative;background:linear-gradient(180deg,#f7fafd,#dde6f0);
@@ -227,7 +241,7 @@
   body.kayit #dersEkran{display:block !important}
   body.kayit #dersSahne{position:fixed;inset:0}
 
-  .perde{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-start;justify-content:center;
+  .perde{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-start;justify-content:center;
     padding:calc(72px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));
     background:rgba(5,7,12,.84);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
     overflow-y:auto}
@@ -417,6 +431,16 @@
       <div class="bpUst">
         <div class="bpNota" id="bpNota">♪</div>
         <div class="bpBilgi" id="bpBilgi">Serbest çal <span>— bir tuşa bas, nota canlı portede belirsin</span></div>
+        <div id="bpDers" hidden>
+          <div id="bpDersUst">
+            <span id="bpDersBaslik">Ders</span>
+            <span id="bpDersGorev">1 / 5</span>
+            <button id="bpTekrar" type="button">🔊 Tekrar dinle</button>
+            <button id="bpDokun" type="button" hidden>DOKUN</button>
+          </div>
+          <div id="bpDersPrompt"></div>
+          <div id="bpDersFeedback"></div>
+        </div>
       </div>
       <canvas id="bpPorte" aria-label="Canlı porte"></canvas>
       <div class="bpKlavye" id="bpKlavye"></div>
@@ -476,6 +500,17 @@
     </div>
     <p id="sinifOgrenciNot" hidden style="text-align:left;margin-top:8px;color:var(--altin)"></p>
     <p id="sinifDurum" style="text-align:left;margin-top:8px"></p>
+    <details style="margin-top:10px;text-align:left">
+      <summary style="cursor:pointer;color:var(--soluk);font-size:12px">Sunucu adresi (gelişmiş)</summary>
+      <p style="margin:8px 0 6px;font-size:12px;color:var(--dim)">Mobil ağ sunucuyu engelliyorsa buraya çalışan bir adres (Cloudflare Worker veya Supabase proje URL) yapıştır.</p>
+      <div class="formSatir">
+        <input id="syncUrlInput" placeholder="https://...workers.dev veya https://...supabase.co" autocomplete="off" style="text-transform:none">
+        <button id="syncUrlBtn" class="formBtn" type="button">Kaydet</button>
+      </div>
+      <div class="formSatir" style="margin-top:8px">
+        <input id="syncKeyInput" placeholder="Supabase publishable key (sadece supabase.co için)" autocomplete="off" style="text-transform:none">
+      </div>
+    </details>
     <button class="ikincil" id="profilKapat" type="button" style="margin-top:16px">Vazgeç</button>
   </div>
 </div>
@@ -492,6 +527,16 @@
           <input id="authSifre" type="password" placeholder="Şifre" autocomplete="current-password">
           <button id="authGirisBtn" class="formBtn" type="button">Giriş</button>
         </div>
+        <details style="margin-top:10px;text-align:left">
+          <summary style="cursor:pointer;color:var(--soluk);font-size:12px">Sunucu adresi (gelişmiş)</summary>
+          <div class="formSatir" style="margin-top:8px">
+            <input id="authSyncUrl" placeholder="https://...workers.dev veya https://...supabase.co" autocomplete="off" style="text-transform:none">
+            <button id="authSyncUrlBtn" class="formBtn" type="button">Kaydet</button>
+          </div>
+          <div class="formSatir" style="margin-top:8px">
+            <input id="authSyncKey" placeholder="Supabase publishable key (sadece supabase.co için)" autocomplete="off" style="text-transform:none">
+          </div>
+        </details>
         <button class="ikincil" id="yoneticiKapatPin" type="button" style="margin-top:12px">Kapat</button>
       </div>
       <div id="authKurKutu" hidden>
@@ -2625,7 +2670,18 @@ function gorevlerKontrol() {
 /* ---- cihazlar arasi senkron (sinif kodu ile) ---- */
 const SINIF_KEY = "nota.sinifKodu";
 const SYNC_URL_KEY = "nota.syncUrl";
-const syncUrl = () => { try { return localStorage.getItem(SYNC_URL_KEY) || "https://notavakya-sync.notavakya.workers.dev"; } catch (e) { return "https://notavakya-sync.notavakya.workers.dev"; } };
+const SYNC_KEY_KEY = "nota.syncKey"; // Supabase publishable key (opsiyonel)
+const syncUrlDefault = "https://notavakya-sync.notavakya.workers.dev";
+const syncUrl = () => { try { return localStorage.getItem(SYNC_URL_KEY) || syncUrlDefault; } catch (e) { return syncUrlDefault; } };
+const syncKey = () => { try { return localStorage.getItem(SYNC_KEY_KEY) || ""; } catch (e) { return ""; } };
+const syncUrlKaydet = (u, key) => {
+  const v = (u || "").trim().replace(/\/+$/, "");
+  const k = (key || "").trim();
+  if (!v) { try { localStorage.removeItem(SYNC_URL_KEY); localStorage.removeItem(SYNC_KEY_KEY); } catch (e) {} return { url: syncUrlDefault, key: "" }; }
+  try { localStorage.setItem(SYNC_URL_KEY, v); if (k) localStorage.setItem(SYNC_KEY_KEY, k); else localStorage.removeItem(SYNC_KEY_KEY); } catch (e) {}
+  return { url: v, key: k };
+};
+const supabaseMi = () => /supabase\.co/i.test(syncUrl());
 let SINIF = "";
 try { SINIF = (localStorage.getItem(SINIF_KEY) || "").toUpperCase().trim(); } catch (e) {}
 // Yönetici girişi sunucuda doğrulanır: sınıf kodu kullanıcı adı, şifre öğretmen sırrıdır.
@@ -2657,10 +2713,129 @@ function sinifKoduUret() {
   return k;
 }
 function syncDurumMetni() {
-  return SINIF ? `Bağlı sınıf kodu: ${SINIF} — ilerlemen öğretmen paneliyle senkronize ediliyor.`
-    : "Senkron kapalı: sınıf kodu girilmedi, hiçbir şey gönderilmiyor.";
+  if (!SINIF) return "Senkron kapalı: sınıf kodu girilmedi, hiçbir şey gönderilmiyor.";
+  const mod = supabaseMi() ? "Supabase" : "Cloudflare";
+  return `Bağlı sınıf kodu: ${SINIF} — ${mod} senkron açık.`;
+}
+function sbHeaders(extra) {
+  const key = syncKey();
+  return Object.assign({
+    "Content-Type": "application/json",
+    "apikey": key,
+    "Authorization": "Bearer " + key
+  }, extra || {});
+}
+async function sb(path, opt) {
+  const res = await fetch(syncUrl().replace(/\/+$/, "") + path, Object.assign({ headers: sbHeaders() }, opt || {}));
+  const txt = await res.text();
+  let j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) {}
+  if (!res.ok) {
+    const err = new Error((j && (j.message || j.error_description || j.error)) || ("supabase " + res.status));
+    err.status = res.status; err.body = j; throw err;
+  }
+  return j;
+}
+const sbQ = (s) => encodeURIComponent(s);
+async function sbAuthStatus(code) {
+  const rows = await sb(`/rest/v1/classes?select=code&code=eq.${sbQ(code)}&limit=1`, { method: "GET", headers: sbHeaders({ "Accept": "application/json" }) });
+  return { ok: true, hasPassword: Array.isArray(rows) && rows.length > 0 };
+}
+async function sbAuthSetup(code, password) {
+  const rows = await sb(`/rest/v1/classes?select=code&code=eq.${sbQ(code)}&limit=1`, { method: "GET" });
+  if (Array.isArray(rows) && rows.length > 0) { const e = new Error("zaten"); e.kod = "zaten"; throw e; }
+  const salt = rastgeleHex(16), hash = await sifreOzet(password, salt), simdi = Date.now();
+  await sb(`/rest/v1/classes`, { method: "POST", headers: sbHeaders({ "Prefer": "return=minimal" }), body: JSON.stringify({ code, password_hash: hash, salt, failed: 0, locked_until: 0, created_at: simdi, updated_at: simdi }) });
+  return { ok: true };
+}
+async function sbAuthLogin(code, password) {
+  const rows = await sb(`/rest/v1/classes?select=*&code=eq.${sbQ(code)}&limit=1`, { method: "GET" });
+  const satir = Array.isArray(rows) ? rows[0] : null;
+  if (!satir) { const e = new Error("sifre_yok"); e.kod = "sifre_yok"; throw e; }
+  const simdi = Date.now();
+  if ((satir.locked_until || 0) > simdi) { const e = new Error("kilitli"); e.kod = "kilitli"; throw e; }
+  const hash = await sifreOzet(String(password || ""), satir.salt || "");
+  if (!esitStr(hash, satir.password_hash || "")) {
+    const failed = (satir.failed || 0) + 1;
+    await sb(`/rest/v1/classes?code=eq.${sbQ(code)}`, { method: "PATCH", headers: sbHeaders({ "Prefer": "return=minimal" }), body: JSON.stringify({ failed, locked_until: failed >= 5 ? simdi + 60000 : 0, updated_at: simdi }) });
+    const e = new Error("sifre"); e.kod = "sifre"; throw e;
+  }
+  await sb(`/rest/v1/classes?code=eq.${sbQ(code)}`, { method: "PATCH", headers: sbHeaders({ "Prefer": "return=minimal" }), body: JSON.stringify({ failed: 0, locked_until: 0, updated_at: simdi }) });
+  return await sbOturumAc(code);
+}
+async function sbOturumAc(code) {
+  const token = rastgeleHex(32), simdi = Date.now(), expires = simdi + 30 * 24 * 60 * 60 * 1000;
+  await sb(`/rest/v1/auth_sessions`, { method: "POST", headers: sbHeaders({ "Prefer": "return=minimal" }), body: JSON.stringify({ token, code, expires, created_at: simdi }) });
+  return { ok: true, token, expires };
+}
+async function sbAuthSession(code, token) {
+  const rows = await sb(`/rest/v1/auth_sessions?select=token&code=eq.${sbQ(code)}&token=eq.${sbQ(token)}&expires=gt.${Date.now()}&limit=1`, { method: "GET" });
+  return { ok: Array.isArray(rows) && rows.length > 0 };
+}
+async function sbAuthChange(code, currentPassword, newPassword, token) {
+  const rows = await sb(`/rest/v1/classes?select=*&code=eq.${sbQ(code)}&limit=1`, { method: "GET" });
+  const satir = Array.isArray(rows) ? rows[0] : null;
+  if (!satir) { const e = new Error("sifre_yok"); e.kod = "sifre_yok"; throw e; }
+  let oturum = null;
+  if (token) {
+    const s = await sb(`/rest/v1/auth_sessions?select=token&code=eq.${sbQ(code)}&token=eq.${sbQ(token)}&expires=gt.${Date.now()}&limit=1`, { method: "GET" });
+    oturum = Array.isArray(s) && s[0] ? s[0] : null;
+  }
+  const eskiHash = await sifreOzet(String(currentPassword || ""), satir.salt || "");
+  if (!oturum && !esitStr(eskiHash, satir.password_hash || "")) { const e = new Error("sifre"); e.kod = "sifre"; throw e; }
+  const salt = rastgeleHex(16), hash = await sifreOzet(newPassword, salt), simdi = Date.now();
+  await sb(`/rest/v1/classes?code=eq.${sbQ(code)}`, { method: "PATCH", headers: sbHeaders({ "Prefer": "return=minimal" }), body: JSON.stringify({ password_hash: hash, salt, failed: 0, locked_until: 0, updated_at: simdi }) });
+  await sb(`/rest/v1/auth_sessions?code=eq.${sbQ(code)}`, { method: "DELETE", headers: sbHeaders({ "Prefer": "return=minimal" }) });
+  return await sbOturumAc(code);
+}
+const rastgeleHex = (n) => { const a = new Uint8Array(n); crypto.getRandomValues(a); return Array.from(a).map(x=>x.toString(16).padStart(2,"0")).join(""); };
+const encTxt = new TextEncoder();
+async function sifreOzet(sifre, salt) {
+  const anahtar = await crypto.subtle.importKey("raw", encTxt.encode(String(sifre)), "PBKDF2", false, ["deriveBits"]);
+  const bit = await crypto.subtle.deriveBits({ name:"PBKDF2", salt: encTxt.encode(String(salt)), iterations:120000, hash:"SHA-256" }, anahtar, 256);
+  return Array.from(new Uint8Array(bit)).map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+function esitStr(a,b){ if(typeof a!=="string"||typeof b!=="string"||a.length!==b.length) return false; let f=0; for(let i=0;i<a.length;i++) f|=a.charCodeAt(i)^b.charCodeAt(i); return f===0; }
+async function sbSync(yol, govde) {
+  const simdi = Date.now();
+  if (yol.startsWith("/pull")) {
+    const code = (new URL("http://x" + yol)).searchParams.get("code") || "";
+    const [students, tasks] = await Promise.all([
+      sb(`/rest/v1/students?select=id,ad,soyad,prog,son_aktif,created_at,updated_at&class_code=eq.${sbQ(code)}`, { method: "GET" }),
+      sb(`/rest/v1/tasks?select=id,student_id,metin,ders_no,yapildi,olusturma,updated_at,deleted&class_code=eq.${sbQ(code)}`, { method: "GET" })
+    ]);
+    return {
+      ok: true,
+      students: (students || []).map(s => ({ id: s.id, ad: s.ad, soyad: s.soyad || "", prog: s.prog || {}, sonAktif: s.son_aktif || 0, createdAt: s.created_at || 0, updatedAt: s.updated_at || 0 })),
+      tasks: (tasks || []).map(t => ({ id: t.id, studentId: t.student_id, metin: t.metin, dersNo: t.ders_no, yapildi: !!t.yapildi, olusturma: t.olusturma || 0, updatedAt: t.updated_at || 0, deleted: !!t.deleted }))
+    };
+  }
+  if (yol === "/push") {
+    const s = govde.student || {};
+    await sb(`/rest/v1/students?on_conflict=id`, { method: "POST", headers: sbHeaders({ "Prefer": "resolution=merge-duplicates,return=minimal" }), body: JSON.stringify({
+      id: s.id, class_code: govde.code, ad: s.ad, soyad: s.soyad || "", prog: s.prog || {}, son_aktif: s.sonAktif || 0, created_at: s.createdAt || simdi, updated_at: simdi
+    }) });
+    return { ok: true };
+  }
+  if (yol === "/tasks") {
+    const list = Array.isArray(govde.tasks) ? govde.tasks : [];
+    if (list.length) {
+      const rows = list.filter(t => t && t.id && govde.studentId).map(t => ({
+        id: t.id, student_id: govde.studentId, class_code: govde.code, metin: (t.metin || "").slice(0,200),
+        ders_no: t.dersNo || null, yapildi: !!t.yapildi, olusturma: t.olusturma || simdi, updated_at: t.updatedAt || simdi, deleted: !!t.deleted
+      }));
+      if (rows.length) await sb(`/rest/v1/tasks?on_conflict=id`, { method: "POST", headers: sbHeaders({ "Prefer": "resolution=merge-duplicates,return=minimal" }), body: JSON.stringify(rows) });
+    }
+    return { ok: true, sayi: list.length };
+  }
+  if (yol === "/student/delete") {
+    await sb(`/rest/v1/tasks?student_id=eq.${sbQ(govde.id)}&class_code=eq.${sbQ(govde.code)}`, { method: "DELETE", headers: sbHeaders({ "Prefer":"return=minimal" }) });
+    await sb(`/rest/v1/students?id=eq.${sbQ(govde.id)}&class_code=eq.${sbQ(govde.code)}`, { method: "DELETE", headers: sbHeaders({ "Prefer":"return=minimal" }) });
+    return { ok: true };
+  }
+  throw new Error("supabase sync yol yok: " + yol);
 }
 async function syncFetch(yol, govde) {
+  if (supabaseMi()) return await sbSync(yol, govde);
   const res = await fetch(syncUrl() + yol, govde
     ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(govde) }
     : undefined);
@@ -2668,6 +2843,20 @@ async function syncFetch(yol, govde) {
   return res.json();
 }
 async function authIste(yol, govde) {
+  if (supabaseMi()) {
+    const code = String(govde.code || "").toUpperCase();
+    try {
+      if (yol === "/auth/status") return await sbAuthStatus(code);
+      if (yol === "/auth/setup") return await sbAuthSetup(code, String(govde.password || ""));
+      if (yol === "/auth/login") return await sbAuthLogin(code, String(govde.password || ""));
+      if (yol === "/auth/session") return await sbAuthSession(code, String(govde.token || ""));
+      if (yol === "/auth/change") return await sbAuthChange(code, String(govde.currentPassword || ""), String(govde.newPassword || ""), String(govde.token || ""));
+    } catch (e) {
+      const err = new Error(e && e.message || "auth");
+      err.kod = e && e.kod ? e.kod : (e && e.message ? e.message : "hata");
+      throw err;
+    }
+  }
   const res = await fetch(syncUrl() + yol, {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(govde)
   });
@@ -3280,6 +3469,21 @@ function haritaAc() {
       toast("Senkron kapatıldı");
     }
   };
+  const syncUrlInput = $("syncUrlInput");
+  const syncUrlUygula = (inp) => {
+    if (!inp) return;
+    const keyInp = inp.id === "authSyncUrl" ? $("authSyncKey") : $("syncKeyInput");
+    const r = syncUrlKaydet(inp.value, keyInp ? keyInp.value : syncKey());
+    [syncUrlInput, $("authSyncUrl")].forEach((el) => { if (el) el.value = r.url === syncUrlDefault ? "" : r.url; });
+    [ $("syncKeyInput"), $("authSyncKey") ].forEach((el) => { if (el) el.value = r.key || ""; });
+    const durum = $("sinifDurum"); if (durum) durum.textContent = syncDurumMetni();
+    if (/supabase\.co/i.test(r.url) && !r.key) toast("Supabase için publishable key de gir");
+    else toast(r.url === syncUrlDefault ? "Varsayılan sunucuya dönüldü" : "Sunucu adresi kaydedildi");
+  };
+  [syncUrlInput, $("authSyncUrl")].forEach((inp) => { if (inp) inp.value = syncUrl() === syncUrlDefault ? "" : syncUrl(); });
+  [ $("syncKeyInput"), $("authSyncKey") ].forEach((inp) => { if (inp) inp.value = syncKey(); });
+  if (syncUrlInput) $("syncUrlBtn").onclick = () => syncUrlUygula(syncUrlInput);
+  if ($("authSyncUrl")) $("authSyncUrlBtn").onclick = () => syncUrlUygula($("authSyncUrl"));
   $("yoneticiBtn").onclick = yoneticiAc;
   $("authGirisBtn").onclick = authGiris;
   $("authSifre").onkeydown = (e) => { if (e.key === "Enter") authGiris(); };
@@ -4001,18 +4205,20 @@ async function midiBaslat() {
   yenile();
 }
 
-/* ------------------------------------------------------------------ büyük piyano (serbest mod, yatay ekran) */
-/* Serbest modda ekran yataysa ortaya 3 oktavlık (C3–C6) DOM piyano çıkar;
-   üstteki boşlukta sol anahtarlı canlı porte akar: çalınan nota sağdan girer,
-   sola kayar, bırakılınca solar. Dokunma ve MIDI aynı press/release yolunu
-   kullandığı için tuş vurgusu + porte kaydı ikisinde de çalışır. */
+/* ------------------------------------------------------------------ büyük piyano (yatay ekran: serbest + ders) */
+/* Ekran yataysa ortaya 3 oktavlık (C3–C6) DOM piyano çıkar; üstteki boşlukta
+   sol anahtarlı canlı porte akar. Serbest modda notanın adı gösterilir; ders
+   modunda aynı alan ders sorusunu/geri bildirimi gösterir. Dokunma ve MIDI
+   aynı press/release yolunu kullanır (window.__tusBas = tusBas). */
 const BP = { alt: 48, ust: 84, notalar: [], tuslar: {}, kurulu: false, dongu: false };
+const bpDersModu = () => !!(LIVE.aktif && !LIVE.serbest && !KAYIT);
 function bpKayit(midi, t) {
-  if (!LIVE.serbest || LIVE.aktif || KAYIT) return;
+  if (KAYIT) return;
   BP.notalar.push({ midi, t0: t, t1: null });
   while (BP.notalar.length > 60) BP.notalar.shift();
   const tus = BP.tuslar[midi];
   if (tus) tus.classList.add("basili");
+  if (bpDersModu()) return; // ders başlığını/sorusunu ezme
   const nm = nameOf(midi);
   const notaEl = $("bpNota"), bilgiEl = $("bpBilgi");
   if (notaEl) notaEl.textContent = nm.sol + nm.oct;
@@ -4026,10 +4232,12 @@ function bpBirakGorsel(midi) {
   }
 }
 function bpNotaBas(midi, hiz) {
-  const nm = nameOf(midi);
-  const notaEl = $("bpNota"), bilgiEl = $("bpBilgi");
-  if (notaEl) notaEl.textContent = nm.sol + nm.oct;
-  if (bilgiEl) bilgiEl.innerHTML = `${nm.sol} · ${Math.round(freqOf(midi))} Hz <span>canlı portede — çalmaya devam et</span>`;
+  if (!bpDersModu()) {
+    const nm = nameOf(midi);
+    const notaEl = $("bpNota"), bilgiEl = $("bpBilgi");
+    if (notaEl) notaEl.textContent = nm.sol + nm.oct;
+    if (bilgiEl) bilgiEl.innerHTML = `${nm.sol} · ${Math.round(freqOf(midi))} Hz <span>canlı portede — çalmaya devam et</span>`;
+  }
   if (window.__tusBas) window.__tusBas(midi, hiz == null ? 0.85 : hiz);
   else { press(midi, tNow); playNote(midi, 1.2, 0.16); }
 }
@@ -4094,12 +4302,18 @@ function bpKur() {
 function bpDurum() {
   const el = $("buyukPiyano");
   if (!el) return;
-  const goster = !KAYIT && LIVE.serbest && !LIVE.aktif &&
-    window.innerWidth > window.innerHeight && window.innerWidth >= 560;
+  const yatay = window.innerWidth > window.innerHeight && window.innerWidth >= 560;
+  // Serbest çal her zaman; ders de yatayda tam ekran piyanoyla oynanır.
+  const goster = !KAYIT && yatay && (LIVE.aktif || (LIVE.serbest && !LIVE.aktif));
   el.hidden = !goster;
+  const ders = goster && bpDersModu();
+  const dersKutu = $("bpDers"), nota = $("bpNota"), bilgi = $("bpBilgi");
+  if (dersKutu) dersKutu.hidden = !ders;
+  if (nota) nota.hidden = ders;
+  if (bilgi) bilgi.hidden = ders;
   if (goster) {
     // Piyano viewport'a sabit; üstteki ders çubuğunun altından başlasın ki
-    // "Serbest çal / nota" başlığı çubuğun altında kesilmesin (z-index: bar 50 > piyano 45).
+    // "Serbest çal / ders" başlığı çubuğun altında kesilmesin (z-index: bar 50 > piyano 45).
     const vv = window.visualViewport;
     const bar = $("dersBar");
     const ust = bar ? Math.max(0, Math.round(bar.getBoundingClientRect().bottom)) : 0;
