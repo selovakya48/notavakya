@@ -2614,10 +2614,11 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 function lsOku(key, fall) { try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fall; } catch (e) { return fall; } }
 function lsYaz(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
 function progNorm(p) {
-  const r = Object.assign({ biten: {}, enSon: 0, tamam: {}, gecmis: {} }, p || {});
+  const r = Object.assign({ biten: {}, enSon: 0, tamam: {}, gecmis: {}, acikDers: 0 }, p || {});
   if (!r.biten || typeof r.biten !== "object") r.biten = {};
   if (!r.tamam || typeof r.tamam !== "object") r.tamam = {};
   if (!r.gecmis || typeof r.gecmis !== "object") r.gecmis = {};
+  r.acikDers = Math.max(0, Math.min(TOPLAM_DERS, +r.acikDers || 0));
   for (const no in r.biten) if (+r.biten[no] >= 4) r.tamam[no] = true; // eski ilerleme göçü
   return r;
 }
@@ -2895,13 +2896,14 @@ function syncPushAktif() {
   syncTimer = setTimeout(() => { const u = aktifKullanici(); if (u) syncPushStudent(u); }, 1200);
 }
 function progBirlestir(a, b) {
-  const r = { biten: {}, enSon: 0, tamam: {}, gecmis: {} };
+  const r = { biten: {}, enSon: 0, tamam: {}, gecmis: {}, acikDers: 0 };
   for (let no = 1; no <= TOPLAM_DERS; no++) {
     r.biten[no] = Math.max(+a.biten[no] || 0, +b.biten[no] || 0);
     if (tamamMiProg(a, no) || tamamMiProg(b, no)) r.tamam[no] = true;
     r.gecmis[no] = Math.max(+a.gecmis[no] || 0, +b.gecmis[no] || 0);
   }
   r.enSon = Math.max(+a.enSon || 0, +b.enSon || 0);
+  r.acikDers = Math.max(+a.acikDers || 0, +b.acikDers || 0);
   return progNorm(r);
 }
 async function syncPull() {
@@ -3212,12 +3214,21 @@ function yoneticiDetayCiz(id) {
   for (let no = 1; no <= TOPLAM_DERS; no++) if (tamamMiProg(p, no))
     bitenSatirlar.push(`<div class="satir"><b>Ders ${no}</b><span>${esc(dersAdi(no))}</span>` +
       `<span style="margin-left:auto">${p.biten[no] || 0}/5</span><span>${tarihFmt(p.gecmis[no])}</span></div>`);
-  const gorevler = gorevOku(id);
+  const acikDers = +p.acikDers || 0;
+  const acikEtiket = acikDers > 0 ? `Ders ${acikDers}'e kadar açık` : "Normal sıra (tamamladıkça açılır)";
   const box = $("yoneticiIcerik");
   box.innerHTML =
     `<div class="detayBaslik"><button id="yGeriBtn" class="geriBtn" type="button" aria-label="Listeye dön">←</button>` +
     `<div><h2 style="margin:0">${esc(adSoyadOf(u))}</h2>` +
     `<p style="text-align:left;margin:2px 0 0">${esc(oz.durum)} · ${oz.puan} puan · son aktif ${tarihFmt(u.sonAktif)}</p></div></div>` +
+    `<div class="panelAltBaslik">Kilit açma (öğretmen)</div>` +
+    `<p style="text-align:left;margin:0 0 8px;font-size:13px;color:var(--soluk)">Bu öğrencinin kilidini seçtiğin derse kadar açabilirsin. "Normal sıra" seçersen sadece tamamladıkça açılır.</p>` +
+    `<div class="formSatir"><select id="yKilitSec">` +
+    `<option value="0"${acikDers===0?" selected":""}>Normal sıra</option>` +
+    Array.from({length:8},(_,i)=>{ const son=(i+1)*10; const ad=bolumAdlari[i]; return `<option value="${son}" ${acikDers===son?"selected":""}>${ad} (1-${son})</option>`; }).join("") +
+    (acikDers>0 && acikDers%10!==0 ? `<option value="${acikDers}" selected>Ders ${acikDers}'e kadar (özel)</option>` : "") +
+    `</select><button id="yKilitBtn" class="formBtn" type="button">Kaydet</button></div>` +
+    `<p id="yKilitDurum" style="text-align:left;margin-top:8px;font-size:12px;color:var(--dim)">Durum: ${esc(acikEtiket)}</p>` +
     `<div class="panelAltBaslik">Bölüm ilerlemesi</div>` +
     `<div class="bolumKartlari">` + bolumAdlari.map((b, i) =>
       `<div class="bolumKarti"><b>${b}</b><i>${oz.bolumler[i]}/10 ders</i><span class="miniBar"><i style="width:${oz.bolumler[i] * 10}%"></i></span></div>`).join("") + `</div>` +
@@ -3241,13 +3252,13 @@ function yoneticiDetayCiz(id) {
       const tam = gorevTamamMi(t, p);
       const row = document.createElement("div");
       row.className = "satir";
-      row.innerHTML = `<span class="yapildiIsaret">${tam ? "✓" : "•"}</span><span>${esc(t.metin)}${t.dersNo ? ` · <b>Ders ${t.dersNo}</b>` : ""}</span>` +
+      row.innerHTML = `<span class="yapildiIsaret">${tam ? "✓" : "○"}</span><span>${esc(t.metin)}${t.dersNo ? ` · <b>Ders ${t.dersNo}</b>` : ""}</span>` +
         `<button type="button" class="silBtn">Sil</button>`;
       row.querySelector(".silBtn").addEventListener("click", () => {
-        const liste = gorevOkuHam(id);
-        const hedef = liste.find((x) => x.id === t.id);
+        const liste2 = gorevOkuHam(id);
+        const hedef = liste2.find((x) => x.id === t.id);
         if (hedef) { hedef.deleted = true; hedef.guncelleme = Date.now(); }
-        gorevKaydet(id, liste);
+        gorevKaydet(id, liste2);
         gorevListesiCiz(); gorevlerimiCiz(); syncPushTasks(id);
       });
       gl.appendChild(row);
@@ -3256,6 +3267,16 @@ function yoneticiDetayCiz(id) {
   gorevListesiCiz();
   box.querySelector("#yGeriBtn").onclick = yoneticiListeCiz;
   box.querySelector("#yKapatBtn2").onclick = yoneticiKapat;
+  box.querySelector("#yKilitBtn").onclick = () => {
+    const yeni = Math.max(0, Math.min(TOPLAM_DERS, +box.querySelector("#yKilitSec").value || 0));
+    const hedefProg = (id === KUL.aktifId) ? PROG : progOkuId(id);
+    hedefProg.acikDers = yeni;
+    if (id === KUL.aktifId) { PROG = progNorm(hedefProg); progYaz(); haritaCiz(); }
+    else { lsYaz(progKey(id), progNorm(hedefProg)); }
+    syncPushStudent(u);
+    toast(yeni ? ("Ders " + yeni + "'e kadar açıldı") : "Normal kilit sırasına dönüldü");
+    yoneticiDetayCiz(id);
+  };
   box.querySelector("#yGorevEkleBtn").onclick = () => {
     let metin = box.querySelector("#yGorevMetin").value.trim();
     const dersNo = +(box.querySelector("#yGorevDers").value || 0) || null;
@@ -3276,6 +3297,7 @@ function yoneticiDetayCiz(id) {
     if (!confirm(`${adSoyadOf(u)} öğrencisinin ilerlemesi silinsin mi?`)) return;
     if (id === KUL.aktifId) { PROG = progNorm({}); progYaz(); haritaCiz(); }
     else lsYaz(progKey(id), progNorm({}));
+    syncPushStudent(u);
     yoneticiDetayCiz(id);
   };
   box.querySelector("#ySilBtn").onclick = async () => {
@@ -3307,9 +3329,13 @@ function bitenSayisi() {
   for (let no = 1; no <= BOLUM_BOY; no++) if (tamamMi(no)) n++;
   return n;
 }
-function kilitsiz(no) {
+function kilitsizProg(p, no) {
   if (no === 1) return true;
-  return tamamMi(no - 1);
+  if (no <= (+p.acikDers || 0)) return true;
+  return tamamMiProg(p, no - 1);
+}
+function kilitsiz(no) {
+  return kilitsizProg(PROG, no);
 }
 function dersBitirKaydet(puan) {
   PROG.biten[DERS.no] = Math.max(+PROG.biten[DERS.no] || 0, puan);
