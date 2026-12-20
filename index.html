@@ -2671,15 +2671,16 @@ function gorevlerKontrol() {
 const SINIF_KEY = "nota.sinifKodu";
 const SYNC_URL_KEY = "nota.syncUrl";
 const SYNC_KEY_KEY = "nota.syncKey"; // Supabase publishable key (opsiyonel)
-const syncUrlDefault = "https://notavakya-sync.notavakya.workers.dev";
+const syncUrlDefault = "https://fvovvmuyfwlgkwsmvtlk.supabase.co";
+const syncKeyDefault = "sb_publishable_XiRuznAmJyU8dFDGX4lxDg_61iWNjec";
 const syncUrl = () => { try { return localStorage.getItem(SYNC_URL_KEY) || syncUrlDefault; } catch (e) { return syncUrlDefault; } };
-const syncKey = () => { try { return localStorage.getItem(SYNC_KEY_KEY) || ""; } catch (e) { return ""; } };
+const syncKey = () => { try { return localStorage.getItem(SYNC_KEY_KEY) || syncKeyDefault; } catch (e) { return syncKeyDefault; } };
 const syncUrlKaydet = (u, key) => {
   const v = (u || "").trim().replace(/\/+$/, "");
   const k = (key || "").trim();
-  if (!v) { try { localStorage.removeItem(SYNC_URL_KEY); localStorage.removeItem(SYNC_KEY_KEY); } catch (e) {} return { url: syncUrlDefault, key: "" }; }
+  if (!v) { try { localStorage.removeItem(SYNC_URL_KEY); localStorage.removeItem(SYNC_KEY_KEY); } catch (e) {} return { url: syncUrlDefault, key: syncKeyDefault }; }
   try { localStorage.setItem(SYNC_URL_KEY, v); if (k) localStorage.setItem(SYNC_KEY_KEY, k); else localStorage.removeItem(SYNC_KEY_KEY); } catch (e) {}
-  return { url: v, key: k };
+  return { url: v, key: k || (/supabase\.co/i.test(v) ? syncKeyDefault : "") };
 };
 const supabaseMi = () => /supabase\.co/i.test(syncUrl());
 let SINIF = "";
@@ -3481,7 +3482,7 @@ function haritaAc() {
     else toast(r.url === syncUrlDefault ? "Varsayılan sunucuya dönüldü" : "Sunucu adresi kaydedildi");
   };
   [syncUrlInput, $("authSyncUrl")].forEach((inp) => { if (inp) inp.value = syncUrl() === syncUrlDefault ? "" : syncUrl(); });
-  [ $("syncKeyInput"), $("authSyncKey") ].forEach((inp) => { if (inp) inp.value = syncKey(); });
+  [ $("syncKeyInput"), $("authSyncKey") ].forEach((inp) => { if (inp) { const k = syncKey(); inp.value = (k && k !== syncKeyDefault) ? k : ""; } });
   if (syncUrlInput) $("syncUrlBtn").onclick = () => syncUrlUygula(syncUrlInput);
   if ($("authSyncUrl")) $("authSyncUrlBtn").onclick = () => syncUrlUygula($("authSyncUrl"));
   $("yoneticiBtn").onclick = yoneticiAc;
