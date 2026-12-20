@@ -510,6 +510,7 @@
       <div class="formSatir" style="margin-top:8px">
         <input id="syncKeyInput" placeholder="Supabase publishable key (sadece supabase.co için)" autocomplete="off" style="text-transform:none">
       </div>
+      <button id="syncSupabaseBtn" class="ikincil" type="button" style="margin-top:8px;font-size:12px">Mobil ağ için Supabase kullan</button>
     </details>
     <button class="ikincil" id="profilKapat" type="button" style="margin-top:16px">Vazgeç</button>
   </div>
@@ -536,6 +537,7 @@
           <div class="formSatir" style="margin-top:8px">
             <input id="authSyncKey" placeholder="Supabase publishable key (sadece supabase.co için)" autocomplete="off" style="text-transform:none">
           </div>
+          <button id="authSyncSupabaseBtn" class="ikincil" type="button" style="margin-top:8px;font-size:12px">Mobil ağ için Supabase kullan</button>
         </details>
         <button class="ikincil" id="yoneticiKapatPin" type="button" style="margin-top:12px">Kapat</button>
       </div>
@@ -2671,16 +2673,15 @@ function gorevlerKontrol() {
 const SINIF_KEY = "nota.sinifKodu";
 const SYNC_URL_KEY = "nota.syncUrl";
 const SYNC_KEY_KEY = "nota.syncKey"; // Supabase publishable key (opsiyonel)
-const syncUrlDefault = "https://fvovvmuyfwlgkwsmvtlk.supabase.co";
-const syncKeyDefault = "sb_publishable_XiRuznAmJyU8dFDGX4lxDg_61iWNjec";
+const syncUrlDefault = "https://notavakya-sync.notavakya.workers.dev";
 const syncUrl = () => { try { return localStorage.getItem(SYNC_URL_KEY) || syncUrlDefault; } catch (e) { return syncUrlDefault; } };
-const syncKey = () => { try { return localStorage.getItem(SYNC_KEY_KEY) || syncKeyDefault; } catch (e) { return syncKeyDefault; } };
+const syncKey = () => { try { return localStorage.getItem(SYNC_KEY_KEY) || ""; } catch (e) { return ""; } };
 const syncUrlKaydet = (u, key) => {
   const v = (u || "").trim().replace(/\/+$/, "");
   const k = (key || "").trim();
-  if (!v) { try { localStorage.removeItem(SYNC_URL_KEY); localStorage.removeItem(SYNC_KEY_KEY); } catch (e) {} return { url: syncUrlDefault, key: syncKeyDefault }; }
+  if (!v) { try { localStorage.removeItem(SYNC_URL_KEY); localStorage.removeItem(SYNC_KEY_KEY); } catch (e) {} return { url: syncUrlDefault, key: "" }; }
   try { localStorage.setItem(SYNC_URL_KEY, v); if (k) localStorage.setItem(SYNC_KEY_KEY, k); else localStorage.removeItem(SYNC_KEY_KEY); } catch (e) {}
-  return { url: v, key: k || (/supabase\.co/i.test(v) ? syncKeyDefault : "") };
+  return { url: v, key: k };
 };
 const supabaseMi = () => /supabase\.co/i.test(syncUrl());
 let SINIF = "";
@@ -3482,9 +3483,16 @@ function haritaAc() {
     else toast(r.url === syncUrlDefault ? "Varsayılan sunucuya dönüldü" : "Sunucu adresi kaydedildi");
   };
   [syncUrlInput, $("authSyncUrl")].forEach((inp) => { if (inp) inp.value = syncUrl() === syncUrlDefault ? "" : syncUrl(); });
-  [ $("syncKeyInput"), $("authSyncKey") ].forEach((inp) => { if (inp) { const k = syncKey(); inp.value = (k && k !== syncKeyDefault) ? k : ""; } });
+  [ $("syncKeyInput"), $("authSyncKey") ].forEach((inp) => { if (inp) inp.value = syncKey(); });
   if (syncUrlInput) $("syncUrlBtn").onclick = () => syncUrlUygula(syncUrlInput);
   if ($("authSyncUrl")) $("authSyncUrlBtn").onclick = () => syncUrlUygula($("authSyncUrl"));
+  const supabaseHazirla = (urlInp, keyInp) => {
+    if (urlInp) urlInp.value = "https://fvovvmuyfwlgkwsmvtlk.supabase.co";
+    if (keyInp) keyInp.value = "sb_publishable_XiRuznAmJyU8dFDGX4lxDg_61iWNjec";
+    syncUrlUygula(urlInp);
+  };
+  if ($("syncSupabaseBtn")) $("syncSupabaseBtn").onclick = () => supabaseHazirla(syncUrlInput, $("syncKeyInput"));
+  if ($("authSyncSupabaseBtn")) $("authSyncSupabaseBtn").onclick = () => supabaseHazirla($("authSyncUrl"), $("authSyncKey"));
   $("yoneticiBtn").onclick = yoneticiAc;
   $("authGirisBtn").onclick = authGiris;
   $("authSifre").onkeydown = (e) => { if (e.key === "Enter") authGiris(); };
